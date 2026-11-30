@@ -1,3 +1,2 @@
-sentence-transformers
+FlagEmbedding
 numpy
-requests
