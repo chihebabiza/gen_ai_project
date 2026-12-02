@@ -107,20 +107,20 @@ for language, vectors in language_embeddings.items():
         for verse in dataset
     ]
 
-# Add records in batches of 1000
-batch_size = 1000
+    # Add records in batches of 1000
+    batch_size = 1000
 
-for start in range(0, len(ids), batch_size):
-    end = start + batch_size
+    for start in range(0, len(ids), batch_size):
+        end = start + batch_size
 
-    collection.add(
-        ids=ids[start:end],
-        documents=documents[start:end],
-        embeddings=vectors[start:end].tolist(),
-        metadatas=metadatas[start:end]
-    )
+        collection.add(
+            ids=ids[start:end],
+            documents=documents[start:end],
+            embeddings=vectors[start:end].tolist(),
+            metadatas=metadatas[start:end]
+        )
 
-    print(f"Added verses {start + 1} to {min(end, len(ids))}")
+        print(f"Added verses {start + 1} to {min(end, len(ids))}")
 
     print(
         f"{language} collection created:",
