@@ -1,2 +1,3 @@
 FlagEmbedding
 numpy
+ollama
