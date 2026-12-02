@@ -1,3 +1,7 @@
 FlagEmbedding
 numpy
 ollama
+chromadb
+langchain 
+langchain-community 
+langchain-huggingface
