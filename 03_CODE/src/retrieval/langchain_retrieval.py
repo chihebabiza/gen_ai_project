@@ -44,6 +44,8 @@ def get_arabic_retriever() -> ArabicHybridRetriever:
 
 def retrieve_verses(question: str, language: str = "english", top_k: int = 5) -> list[dict]:
     """Retrieve top-k Quran verses for Arabic (3-way hybrid) or English/French (Chroma dense + BM25 RRF)."""
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
+        raise ValueError("top_k must be a positive integer.")
     if language not in SUPPORTED_LANGUAGES:
         raise ValueError("Language must be arabic, english, or french.")
 
