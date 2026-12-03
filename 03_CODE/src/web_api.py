@@ -87,10 +87,20 @@ def get_benchmark_results():
             status_code=404,
             detail="Saved benchmark results not found. Run evaluate_rag_e2e.py first.",
         )
-    with open(BENCHMARK_RESULTS_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
 
-
+    try:
+        with open(BENCHMARK_RESULTS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        raise HTTPException(
+            status_code=500,
+            detail="Benchmark results file contains invalid JSON.",
+        )
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to read benchmark results file.",
+        )
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("web_api:app", host="127.0.0.1", port=8000, reload=False)
