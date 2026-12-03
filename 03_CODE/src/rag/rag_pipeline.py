@@ -319,7 +319,7 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
     t0 = time.perf_counter()
     lang = normalize_language(language)
 
-    if not question or not question.strip():
+    if not isinstance(question, str) or not question.strip():
         return {
             "status": "refused",
             "refusal_type": "not_found",
