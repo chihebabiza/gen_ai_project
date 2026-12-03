@@ -36,6 +36,12 @@ FALLBACK_MESSAGES = {
     "french": "Non trouvé dans le texte fourni.",
 }
 
+ERROR_MESSAGES = {
+    "arabic": "حدث خطأ تقني أثناء معالجة سؤالك. يُرجى المحاولة مرة أخرى.",
+    "english": "A technical error occurred while processing your question. Please try again.",
+    "french": "Une erreur technique s'est produite lors du traitement de votre question. Veuillez réessayer.",
+}
+
 GROUNDED_INTROS = {
     "arabic": "الآيات القرآنية التالية من النص المسترجع تتعلق بسؤالك:",
     "english": "The following Quranic verses from the retrieved text address your question:",
@@ -325,8 +331,24 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
         }
 
     # 2. Retrieve top-k Quran verses
-    verses = retrieve_verses(question=question, language=lang, top_k=top_k)
-    retrieved_refs = [f"{v['surah_id']}:{v['ayah_id']}" for v in verses]
+    try:
+        verses = retrieve_verses(
+            question=question,
+            language=lang,
+            top_k=top_k,
+        )
+        retrieved_refs = [
+            f"{v['surah_id']}:{v['ayah_id']}" for v in verses
+        ]
+    except Exception:
+        return {
+            "status": "error",
+            "refusal_type": None,
+            "answer": ERROR_MESSAGES[lang],
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+            "citations": [],
+            "retrieved_refs": [],
+        }
 
     if not verses:
         return {
@@ -339,13 +361,23 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
         }
 
     # 3. Generate verified, grounded answer (with out-of-corpus refusal check)
-    context = build_context(verses, language=lang)
-    answer = generate_answer(
-        question=question,
-        context=context,
-        language=lang,
-        verses=verses,
-    )
+    try:
+        context = build_context(verses, language=lang)
+        answer = generate_answer(
+            question=question,
+            context=context,
+            language=lang,
+            verses=verses,
+        )
+    except Exception:
+        return {
+            "status": "error",
+            "refusal_type": None,
+            "answer": ERROR_MESSAGES[lang],
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+            "citations": [],
+            "retrieved_refs": retrieved_refs,
+        }
 
     if answer == FALLBACK_MESSAGES[lang]:
         return {
