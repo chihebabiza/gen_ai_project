@@ -139,13 +139,30 @@ def build_context(verses: list[dict], language: str = "english") -> str:
 
 
 def extract_references(text: str) -> list[str]:
+    if not isinstance(text, str) or not text:
+        return []
+
     normalized = text.translate(_ARABIC_DIGITS)
-    matches = re.findall(r"(?<!\d)(\d{1,3})\s*:\s*(\d{1,3})(?!\d)", normalized)
+    matches = re.findall(
+        r"(?<!\d)(\d{1,3})\s*:\s*(\d{1,3})(?!\d)",
+        normalized,
+    )
+
     seen = []
     for surah, ayah in matches:
-        ref = f"{int(surah)}:{int(ayah)}"
+        surah_id = int(surah)
+        ayah_id = int(ayah)
+
+        if not (1 <= surah_id <= 114):
+            continue
+
+        if not (1 <= ayah_id <= 286):
+            continue
+
+        ref = f"{surah_id}:{ayah_id}"
         if ref not in seen:
             seen.append(ref)
+
     return seen
 
 
