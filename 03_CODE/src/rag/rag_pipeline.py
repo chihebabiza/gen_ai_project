@@ -338,9 +338,20 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "retrieved_refs": [],
         }
 
-    # 3. Generate verified, grounded answer (with out-of-corpus refusal check)
+    # 3. Verify relevance before displaying retrieved verses
     try:
         context = build_context(verses, language=lang)
+
+        if not check_relevance(question, context):
+            return {
+                "status": "refused",
+                "refusal_type": "not_found",
+                "answer": FALLBACK_MESSAGES[lang],
+                "latency_ms": round((time.perf_counter() - t0) * 1000),
+                "citations": [],
+                "retrieved_refs": retrieved_refs,
+            }
+
         answer = generate_answer(
             question=question,
             context=context,
