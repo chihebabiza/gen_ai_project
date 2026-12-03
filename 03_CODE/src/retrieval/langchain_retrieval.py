@@ -3,14 +3,13 @@ from pathlib import Path
 
 from langchain_chroma import Chroma
 
-from bge_embeddings import BGEM3Embeddings
-
+from embeddings.bge_embeddings import BGEM3Embeddings
 
 # ==========================================
 # 1. PROJECT PATHS
 # ==========================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 DATABASE_DIR = PROJECT_ROOT / "05_DATASETS" / "chroma_db"
 

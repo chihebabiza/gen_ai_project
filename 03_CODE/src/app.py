@@ -1,10 +1,12 @@
 
 import gradio as gr
 
-from rag_pipeline import (
+from rag.rag_pipeline import (
     retrieve_verses,
     build_context,
-    generate_answer
+    generate_answer,
+    check_relevance,
+    FALLBACK_MESSAGES
 )
 
 
@@ -21,7 +23,7 @@ def answer_question(question, language):
     selected_language = language_map[language]
 
     try:
-        # 1. Retrieve relevant Quran verses
+        # 1. Retrieve Quran verses
         verses = retrieve_verses(
             question=question,
             language=selected_language,
@@ -29,12 +31,18 @@ def answer_question(question, language):
         )
 
         if not verses:
-            return "Not found in the provided text.", ""
+            return FALLBACK_MESSAGES[selected_language], ""
 
         # 2. Build Quran context
         context = build_context(verses)
 
-        # 3. Generate grounded answer
+        # 3. Check relevance
+        relevant = check_relevance(question, context)
+
+        if not relevant:
+            return FALLBACK_MESSAGES[selected_language], ""
+
+        # 4. Generate grounded answer
         answer = generate_answer(
             question=question,
             context=context,
@@ -42,7 +50,7 @@ def answer_question(question, language):
             verses=verses
         )
 
-        # 4. Format retrieved verses
+        # 5. Display retrieved verses
         retrieved_text = ""
 
         for verse in verses:

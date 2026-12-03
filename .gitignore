@@ -1,4 +1,11 @@
-.venv/
 Final Projects.pdf
-chroma.sqlite3
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+
+# ChromaDB
+05_DATASETS/chroma_db/
+
+# Generated embeddings
+05_DATASETS/bge_m3/

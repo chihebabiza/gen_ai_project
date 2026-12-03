@@ -2,8 +2,7 @@
 import re
 
 from langchain_ollama import ChatOllama
-from langchain_retrieval import retrieve_verses
-
+from retrieval.langchain_retrieval import retrieve_verses
 
 # ==========================================
 # 1. CONFIGURATION
@@ -92,6 +91,40 @@ def validate_references(answer, verses):
     return True
 
 
+def check_relevance(question, context):
+    if not context or not context.strip():
+        return False
+
+    relevance_prompt = f"""
+You are a strict relevance checker for a Quran question-answering system.
+
+Determine whether the provided Quran verses contain information
+that directly helps answer the question.
+
+Rules:
+- Return YES only if the verses contain information relevant
+  to answering the question.
+- Return NO if the question is unrelated to the Quran verses.
+- Do not answer the question.
+- Do not provide explanations.
+- Return exactly YES or NO.
+
+Question:
+{question}
+
+Retrieved Quran verses:
+{context}
+
+Decision:
+"""
+
+    response = llm.invoke(relevance_prompt)
+
+    decision = response.content.strip().upper()
+
+    return decision == "YES"
+
+
 # ==========================================
 # 5. GENERATE GROUNDED ANSWER
 # ==========================================
@@ -170,9 +203,22 @@ def main():
         print(FALLBACK_MESSAGES[language])
         return
 
+
     context = build_context(verses)
 
+    print("\nChecking whether the retrieved verses are relevant...")
+
+    if not check_relevance(question, context):
+
+        print("\n====================================")
+        print("ANSWER")
+        print("====================================")
+
+        print(FALLBACK_MESSAGES[language])
+        return
+
     print("\nGenerating answer with Qwen2.5 3B...")
+
 
     answer = generate_answer(
         question=question,
