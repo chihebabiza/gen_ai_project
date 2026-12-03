@@ -98,6 +98,8 @@ if __name__ == "__main__":
 
     question = input("Enter your question: ")
 
+    print("Question representation:", repr(question))
+    print("Question length:", len(question))
     language = input(
         "Choose language (arabic/english/french): "
     ).strip().lower()
