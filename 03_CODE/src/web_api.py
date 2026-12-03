@@ -56,14 +56,20 @@ def serve_ui():
 
 @app.get("/api/health")
 def health():
-    dataset, _ = load_quran_corpus()
+    try:
+        dataset, _ = load_quran_corpus()
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Quran corpus is unavailable.",
+        )
+
     return {
         "status": "ok",
         "corpus": "quran_multilingual",
         "verses_count": len(dataset),
         "languages": ["arabic", "english", "french"],
     }
-
 
 @app.post("/ask")
 def ask(req: AskRequest):
