@@ -322,11 +322,24 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "retrieved_refs": retrieved_refs,
         }
 
-    # 4. Match citations to database records (never trust LLM text for verse content)
+    # 4. Match citations to retrieved database records
     cited_refs = set(extract_references(answer))
-    cited_verses = [v for v in verses if f"{v['surah_id']}:{v['ayah_id']}" in cited_refs]
+
+    cited_verses = [
+        v for v in verses
+        if f"{v['surah_id']}:{v['ayah_id']}" in cited_refs
+    ]
+
+    # Fail safely if the model did not provide a valid citation
     if not cited_verses:
-        cited_verses = verses
+        return {
+            "status": "refused",
+            "refusal_type": "not_found",
+            "answer": FALLBACK_MESSAGES[lang],
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+            "citations": [],
+            "retrieved_refs": retrieved_refs,
+        }
 
     citations = [_format_citation(v) for v in cited_verses]
 
