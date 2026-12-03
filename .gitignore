@@ -1,3 +1,4 @@
 .venv/
 Final Projects.pdf
 chroma.sqlite3
+__pycache__/
