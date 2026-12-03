@@ -233,9 +233,27 @@ Question: {question}
 Relevant references (or NOT_FOUND):"""
 
     response = selector_llm.invoke(prompt)
+
     raw = response.content.strip().translate(_ARABIC_DIGITS)
 
-    if "NOT_FOUND" in raw.upper() or fallback.rstrip(".。") in raw:
+    # Accept NOT_FOUND only as a complete response
+    if raw.upper() == "NOT_FOUND":
+        return fallback
+
+    # Extract only explicitly bracketed Quran references
+    bracketed_refs = re.findall(
+        r"\[\s*(\d{1,3})\s*:\s*(\d{1,3})\s*\]",
+        raw,
+    )
+
+    valid_refs = []
+    for surah, ayah in bracketed_refs:
+        ref = f"{int(surah)}:{int(ayah)}"
+
+        if ref in by_ref and ref not in valid_refs:
+            valid_refs.append(ref)
+
+    if not valid_refs:
         return fallback
 
     valid_refs = [r for r in extract_references(raw) if r in by_ref]
