@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, Field, field_validator
 from dataset_tools.quran_metadata import load_quran_corpus
 from rag.rag_pipeline import answer_question_structured
 
@@ -34,6 +35,12 @@ class AskRequest(BaseModel):
     source: str = "quran"
     top_k: int = 5
 
+    @field_validator("question")
+    @classmethod
+    def question_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Question cannot be empty or whitespace.")
+        return value
 
 @app.get("/")
 def serve_ui():
