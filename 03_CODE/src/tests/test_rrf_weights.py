@@ -12,7 +12,7 @@ from FlagEmbedding import BGEM3FlagModel
 # 1. PROJECT PATHS
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 DATASET_PATH = (
     PROJECT_ROOT / "05_DATASETS" / "quran_multilingual.json"

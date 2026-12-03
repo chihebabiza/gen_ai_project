@@ -5,7 +5,7 @@ from pathlib import Path
 from FlagEmbedding import BGEM3FlagModel
 
 # Load Quran dataset
-root = Path(__file__).parent.parent.parent
+root = Path(__file__).resolve().parents[3]
 
 with open(
     root / "05_DATASETS" / "quran_multilingual.json",

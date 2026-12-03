@@ -58,7 +58,7 @@ REFUSAL_MESSAGES = {
 
 _FATWA_PATTERNS = [
     r"\b(fatwa|halal|haram|permissible|allowed|forbidden|lawful|unlawful|sinful|ruling)\b",
-    r"\bis it (okay|ok|allowed|permissible|haram|halal|forbidden|sin)\b",
+    r"\bis it (okay|ok|allowed|permissible|halal|haram|forbidden|sin)\b",
     r"\b(est-il|est il)\s+(permis|licite|autorise|autorisé|interdit|haram|halal)\b",
     r"\b(avis juridique|fatwa|licite|illicite)\b",
     r"(هل يجوز|ما حكم|أيجوز|حلال ام حرام|حلال أم حرام|فتوى|حكم شرعي)",
@@ -79,23 +79,14 @@ _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 print("Initializing Qwen2.5 3B through LangChain...")
 
-relevance_llm = ChatOllama(
-    model="qwen2.5:3b",
-    temperature=0.0,
-    num_predict=8,
-)
-
 selector_llm = ChatOllama(
     model="qwen2.5:3b",
     temperature=0.0,
     num_predict=48,
 )
 
-llm = ChatOllama(
-    model="qwen2.5:3b",
-    temperature=0.1,
-    num_predict=260,
-)
+# Retained for compatibility with diagnostics/tests importing `llm`
+llm = selector_llm
 
 print("Qwen2.5 3B initialized successfully.")
 
@@ -118,6 +109,12 @@ def _normalize_for_intent(text: str) -> str:
     return unicodedata.normalize("NFC", t)
 
 
+def _strip_arabic_diacritics(text: str) -> str:
+    t = unicodedata.normalize("NFD", text)
+    t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
+    return unicodedata.normalize("NFC", t)
+
+
 def detect_refusal_intent(question: str) -> str | None:
     """Detect explicit requests for fatwas (rulings) or tafsir/hidden interpretation."""
     norm_q = _normalize_for_intent(question)
@@ -130,15 +127,15 @@ def detect_refusal_intent(question: str) -> str | None:
     return None
 
 
-def build_context(verses: list[dict]) -> str:
+def build_context(verses: list[dict], language: str = "english") -> str:
     context_parts = []
     for verse in verses:
         reference = f"{verse['surah_id']}:{verse['ayah_id']}"
-        context_parts.append(
-            f"Reference: [{reference}]\n"
-            f"Verse text: {verse['text']}"
-        )
-    return "\n\n".join(context_parts)
+        txt = verse["text"]
+        if language == "arabic":
+            txt = _strip_arabic_diacritics(txt)
+        context_parts.append(f"[{reference}] {txt}")
+    return "\n".join(context_parts)
 
 
 def extract_references(text: str) -> list[str]:
@@ -174,25 +171,18 @@ def check_relevance(question: str, context: str) -> bool:
     if not context or not context.strip():
         return False
 
-    relevance_prompt = f"""You are a strict relevance checker for a Quran question-answering system.
-Determine whether AT LEAST ONE of the provided Quran verses directly relates to or helps answer the question.
+    relevance_prompt = f"""Determine whether AT LEAST ONE of the Quran verses below relates to the question.
+Reply ONLY YES or NO.
 
-Rules:
-- Reply YES if at least one verse addresses the topic or concept asked about in the question.
-- Reply NO if the question is completely unrelated to all of the provided verses (e.g., sports, modern politics, technology, movies, science trivia).
-- Reply with ONLY one word: YES or NO.
+Question: {question}
 
-Question:
-{question}
-
-Retrieved Quran verses:
+Verses:
 {context}
 
 Decision:"""
 
-    response = relevance_llm.invoke(relevance_prompt)
-    decision = response.content.strip().upper()
-    return decision.startswith("YES")
+    response = selector_llm.invoke(relevance_prompt)
+    return response.content.strip().upper().startswith("YES")
 
 
 # ==========================================
@@ -203,73 +193,45 @@ def generate_answer(question: str, context: str, language: str, verses: list[dic
     if language not in LANGUAGE_NAMES:
         raise ValueError("Unsupported language.")
 
-    target_lang = LANGUAGE_NAMES[language]
     fallback = FALLBACK_MESSAGES[language]
     by_ref = {f"{v['surah_id']}:{v['ayah_id']}": v for v in verses}
 
-    if language == "arabic":
-        # Small LLMs can alter diacritics or misquote classical Arabic text;
-        # ask Qwen2.5 to select ONLY the relevant [surah:ayah] references, then
-        # render the answer directly from the verified Quran database.
-        prompt = f"""You are a respectful assistant for a Quran Question-Answering system.
-Look at the retrieved Arabic Quran verses below and select ONLY the verse references that directly answer the question.
-
-Strict rules:
-1. Output ONLY the matching verse references in brackets, e.g. [2:153] [2:45]
-2. Do NOT include unrelated verses.
-3. Do NOT interpret or add commentary.
-4. If NONE of the verses answer the question, reply ONLY with: NOT_FOUND
-
-Verses:
-{context}
-
-Question: {question}
-
-Matching references:"""
-
-        response = selector_llm.invoke(prompt)
-        raw = response.content.strip().translate(_ARABIC_DIGITS)
-
-        if "NOT_FOUND" in raw.upper() or fallback.rstrip(".。") in raw:
-            return fallback
-
-        valid_refs = [r for r in extract_references(raw) if r in by_ref]
-        if not valid_refs:
-            return fallback
-
-        lines = [GROUNDED_INTROS["arabic"]]
-        for ref in valid_refs:
-            v = by_ref[ref]
-            lines.append(f"- [{ref}] ({v.get('surah_name_ar', '')}): {v['arabic']}")
-        return "\n".join(lines)
-
+    # Single-pass reference selection: Qwen2.5 selects ONLY the relevant
+    # [surah:ayah] references (or NOT_FOUND if off-topic), and we hydrate the
+    # verbatim verse text directly from the verified Tanzil database.
     prompt = f"""You are a respectful assistant for a Quran Question-Answering system.
-Answer the question in {target_lang} ONLY using the verses provided below.
+Read the question and the 5 retrieved Quran verses below.
 
-Strict rules:
-1. Select ONLY the verses from the list below that actually answer the question. Ignore unrelated verses.
-2. Write a clear, respectful response in {target_lang} citing each relevant verse with its exact reference in brackets like [2:153] and quoting its text faithfully.
-3. Do NOT interpret, do NOT add theological commentary or tafsir, and do NOT issue fatwas or rulings.
-4. If none of the verses answer the question, reply ONLY with: "{fallback}"
+Task:
+- Select ONLY the verse references [surah:ayah] from the list below that relate to or answer the question.
+- Reply ONLY with those references in brackets, e.g.: [2:153] [2:45]
+- Do NOT explain, do NOT interpret, and do NOT invent references.
+- If the question is completely unrelated to ALL 5 verses (such as sports, prices, modern news, or unrelated trivia), reply ONLY with: NOT_FOUND
 
 Verses:
 {context}
 
 Question: {question}
 
-Answer in {target_lang} (with exact [surah:ayah] citations):"""
+Relevant references (or NOT_FOUND):"""
 
-    response = llm.invoke(prompt)
-    answer = response.content.strip().translate(_ARABIC_DIGITS)
+    response = selector_llm.invoke(prompt)
+    raw = response.content.strip().translate(_ARABIC_DIGITS)
 
-    if fallback.rstrip(".。") in answer:
+    if "NOT_FOUND" in raw.upper() or fallback.rstrip(".。") in raw:
         return fallback
 
-    if not validate_references(answer, verses, require_citation=True):
-        print("Invalid or missing Quran reference detected; falling back.")
+    valid_refs = [r for r in extract_references(raw) if r in by_ref]
+    if not valid_refs:
         return fallback
 
-    return answer
+    lines = [GROUNDED_INTROS[language]]
+    for ref in valid_refs:
+        v = by_ref[ref]
+        surah_label = v.get("surah_name_ar", "") if language == "arabic" else v.get("surah_name_lat", "")
+        lines.append(f"- [{ref}] ({surah_label}): {v['text']}")
+
+    return "\n".join(lines)
 
 
 # ==========================================
@@ -341,19 +303,8 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "retrieved_refs": [],
         }
 
-    # 3. Check relevance with local LLM
-    context = build_context(verses)
-    if not check_relevance(question, context):
-        return {
-            "status": "refused",
-            "refusal_type": "not_found",
-            "answer": FALLBACK_MESSAGES[lang],
-            "latency_ms": round((time.perf_counter() - t0) * 1000),
-            "citations": [],
-            "retrieved_refs": retrieved_refs,
-        }
-
-    # 4. Generate grounded answer & verify references
+    # 3. Generate verified, grounded answer (with out-of-corpus refusal check)
+    context = build_context(verses, language=lang)
     answer = generate_answer(
         question=question,
         context=context,
@@ -371,7 +322,7 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "retrieved_refs": retrieved_refs,
         }
 
-    # 5. Match citations to database records (never trust LLM text for verse content)
+    # 4. Match citations to database records (never trust LLM text for verse content)
     cited_refs = set(extract_references(answer))
     cited_verses = [v for v in verses if f"{v['surah_id']}:{v['ayah_id']}" in cited_refs]
     if not cited_verses:

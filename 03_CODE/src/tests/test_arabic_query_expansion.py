@@ -29,7 +29,7 @@ def normalize_arabic(text):
 # 2. Load Quran dataset
 # --------------------------------------------------
 
-project_root = Path(__file__).resolve().parents[2]
+project_root = Path(__file__).resolve().parents[3]
 
 dataset_path = (
     project_root

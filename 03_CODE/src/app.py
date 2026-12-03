@@ -1,126 +1,106 @@
-
 import gradio as gr
 
-from rag.rag_pipeline import (
-    retrieve_verses,
-    build_context,
-    generate_answer,
-    check_relevance,
-    FALLBACK_MESSAGES
-)
+from rag.rag_pipeline import answer_question_structured
+
+LANGUAGE_MAP = {
+    "Arabic (العربية)": "arabic",
+    "English": "english",
+    "French (Français)": "french",
+}
+
+EXAMPLES = [
+    ["ما هي آيات الصبر في القرآن؟", "Arabic (العربية)"],
+    ["ما هي آيات بر الوالدين؟", "Arabic (العربية)"],
+    ["What does the Quran say about patience?", "English"],
+    ["Que dit le Coran sur la miséricorde de Dieu ?", "French (Français)"],
+    ["هل يجوز أخذ قرض ربوي من البنك؟", "Arabic (العربية)"],
+    ["Who won the 2022 FIFA World Cup?", "English"],
+]
 
 
-def answer_question(question, language):
-
+def answer_question(question: str, language: str):
     if not question or not question.strip():
         return "Please enter a question.", ""
 
-    language_map = {
-        "English": "english",
-        "French": "french"
-    }
-
-    selected_language = language_map[language]
+    selected_language = LANGUAGE_MAP[language]
 
     try:
-        # 1. Retrieve Quran verses
-        verses = retrieve_verses(
+        result = answer_question_structured(
             question=question,
             language=selected_language,
-            top_k=5
+            top_k=5,
         )
 
-        if not verses:
-            return FALLBACK_MESSAGES[selected_language], ""
+        status_line = f"**Status:** `{result['status']}`"
+        if result["refusal_type"]:
+            status_line += f" (`{result['refusal_type']}`)"
+        status_line += f" · **Latency:** {result['latency_ms']} ms\n\n"
 
-        # 2. Build Quran context
-        context = build_context(verses)
+        answer_md = status_line + result["answer"]
 
-        # 3. Check relevance
-        relevant = check_relevance(question, context)
+        if not result["citations"]:
+            return answer_md, "_No verses cited (request refused)._"
 
-        if not relevant:
-            return FALLBACK_MESSAGES[selected_language], ""
-
-        # 4. Generate grounded answer
-        answer = generate_answer(
-            question=question,
-            context=context,
-            language=selected_language,
-            verses=verses
-        )
-
-        # 5. Display retrieved verses
-        retrieved_text = ""
-
-        for verse in verses:
-            reference = (
-                f"{verse['surah_id']}:{verse['ayah_id']}"
+        retrieved_blocks = []
+        for cit in result["citations"]:
+            label_key = "ar" if selected_language == "arabic" else ("fr" if selected_language == "french" else "en")
+            title = cit["label"][label_key]
+            block = (
+                f"### [{cit['ref']}] {title}\n"
+                f"**Relevance Score:** {cit['score']:.4f} · *Tanzil Verified*\n\n"
+                f"<div dir='rtl' style='font-size:1.25em; line-height:1.9'>{cit['arabic']}</div>\n\n"
+                f"**EN:** {cit['translation']['en']}\n\n"
+                f"**FR:** {cit['translation']['fr']}\n\n"
+                "---"
             )
+            retrieved_blocks.append(block)
 
-            retrieved_text += (
-                f"**Reference: {reference}**\n\n"
-                f"{verse['text']}\n\n"
-                f"Distance: {verse['distance']:.4f}\n\n"
-                "---\n\n"
-            )
-
-        return answer, retrieved_text
+        return answer_md, "\n\n".join(retrieved_blocks)
 
     except Exception as error:
         return f"An error occurred: {error}", ""
 
 
-# ==========================================
-# GRADIO INTERFACE
-# ==========================================
-
 with gr.Blocks(title="Multilingual Quran QA") as demo:
-
     gr.Markdown(
         """
         # 📖 Multilingual Quran Question Answering System
 
-        Ask questions about the Quran in English or French.
-
-        Answers are generated using retrieved Quran verses.
+        Ask questions about the Quran in **Arabic**, **English**, or **French**.
+        Answers are strictly grounded in retrieved Quran verses with verified `[surah:ayah]` citations — no interpretation, no fatwa.
         """
     )
 
-    language = gr.Dropdown(
-        choices=["English", "French"],
-        value="English",
-        label="Select Language"
-    )
+    with gr.Row():
+        with gr.Column(scale=1):
+            language = gr.Dropdown(
+                choices=list(LANGUAGE_MAP.keys()),
+                value="Arabic (العربية)",
+                label="Language",
+            )
+            question = gr.Textbox(
+                label="Your Question",
+                placeholder="ما هي آيات الصبر في القرآن؟ / What does the Quran say about patience?",
+                lines=3,
+            )
+            ask_button = gr.Button("Ask Question", variant="primary")
+            answer = gr.Markdown(label="Grounded Answer")
 
-    question = gr.Textbox(
-        label="Your Question",
-        placeholder="What does the Quran say about patience?",
-        lines=2
-    )
+        with gr.Column(scale=1):
+            retrieved_verses = gr.Markdown(label="Cited Quran Verses (Side-by-Side)")
 
-    ask_button = gr.Button("Ask Question", variant="primary")
-
-    answer = gr.Textbox(
-        label="Generated Answer",
-        lines=5,
-        interactive=False
-    )
-
-    retrieved_verses = gr.Markdown(
-        label="Retrieved Quran Verses"
-    )
+    gr.Examples(examples=EXAMPLES, inputs=[question, language])
 
     ask_button.click(
         fn=answer_question,
         inputs=[question, language],
-        outputs=[answer, retrieved_verses]
+        outputs=[answer, retrieved_verses],
     )
 
     gr.Markdown(
         """
         ---
-        **Technology:** BGE-M3 · ChromaDB · LangChain · Qwen2.5 3B
+        **Technology:** BGE-M3 (Dense + Normalized Arabic Sparse + Light-Stemmed BM25 RRF) · ChromaDB · LangChain · Qwen2.5 3B
         """
     )
 

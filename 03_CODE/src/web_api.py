@@ -1,0 +1,78 @@
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+from dataset_tools.quran_metadata import load_quran_corpus
+from rag.rag_pipeline import answer_question_structured
+
+SRC_DIR = Path(__file__).resolve().parent
+ROOT_DIR = SRC_DIR.parents[1]
+INDEX_HTML = SRC_DIR / "static" / "index.html"
+BENCHMARK_RESULTS_PATH = ROOT_DIR / "05_DATASETS" / "rag_evaluation_results.json"
+
+app = FastAPI(
+    title="Multilingual Quran QA API",
+    description="Respectful citation-grounded Quran Question Answering (Arabic, English, French).",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class AskRequest(BaseModel):
+    question: str
+    lang: str = "en"
+    source: str = "quran"
+    top_k: int = 5
+
+
+@app.get("/")
+def serve_ui():
+    if not INDEX_HTML.exists():
+        raise HTTPException(status_code=404, detail="UI index.html not found.")
+    return FileResponse(INDEX_HTML)
+
+
+@app.get("/api/health")
+def health():
+    dataset, _ = load_quran_corpus()
+    return {
+        "status": "ok",
+        "corpus": "quran_multilingual",
+        "verses_count": len(dataset),
+        "languages": ["arabic", "english", "french"],
+    }
+
+
+@app.post("/ask")
+def ask(req: AskRequest):
+    return answer_question_structured(
+        question=req.question,
+        language=req.lang,
+        top_k=max(1, min(req.top_k, 10)),
+    )
+
+
+@app.get("/api/benchmark")
+def get_benchmark_results():
+    if not BENCHMARK_RESULTS_PATH.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="Saved benchmark results not found. Run evaluate_rag_e2e.py first.",
+        )
+    with open(BENCHMARK_RESULTS_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("web_api:app", host="127.0.0.1", port=8000, reload=False)

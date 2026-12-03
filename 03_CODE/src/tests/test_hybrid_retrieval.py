@@ -8,7 +8,7 @@ from FlagEmbedding import BGEM3FlagModel
 # 1. Paths
 # --------------------------------------------------
 
-root = Path(__file__).parent.parent.parent
+root = Path(__file__).resolve().parents[3]
 
 dataset_path = root / "05_DATASETS" / "quran_multilingual.json"
 dense_path = root / "05_DATASETS" / "bge_m3" / "arabic_embeddings.npy"

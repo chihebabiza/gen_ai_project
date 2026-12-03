@@ -1,10 +1,14 @@
 FlagEmbedding
 numpy
+scipy
 ollama
 chromadb
-langchain 
-langchain-community 
+langchain
+langchain-community
 langchain-huggingface
-langchain-chroma 
+langchain-chroma
 langchain-ollama
 gradio
+fastapi
+uvicorn
+pydantic

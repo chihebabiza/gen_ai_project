@@ -4,7 +4,7 @@ import numpy as np
 from pathlib import Path
 from FlagEmbedding import BGEM3FlagModel
 
-root = Path(__file__).parent.parent.parent
+root = Path(__file__).resolve().parents[3]
 
 # Load dataset
 with open(
