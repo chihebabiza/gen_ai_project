@@ -33,8 +33,7 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     lang: str = "en"
     source: str = "quran"
-    top_k: int = 5
-
+    top_k: int = Field(default=5, ge=1, le=10)
     @field_validator("question")
     @classmethod
     def question_must_not_be_blank(cls, value: str) -> str:
@@ -65,7 +64,7 @@ def ask(req: AskRequest):
     return answer_question_structured(
         question=req.question,
         language=req.lang,
-        top_k=max(1, min(req.top_k, 10)),
+        top_k=req.top_k,
     )
 
 
