@@ -102,9 +102,20 @@ print("Qwen2.5 3B initialized successfully.")
 # ==========================================
 
 def normalize_language(language: str) -> str:
-    key = (language or "english").strip().lower()
+    if language is None or language == "":
+        key = "english"
+    elif isinstance(language, str):
+        key = language.strip().lower()
+    else:
+        raise ValueError(
+            "Unsupported language. Choose arabic, english, or french."
+        )
+
     if key not in LANG_CODE_TO_NAME:
-        raise ValueError("Unsupported language. Choose arabic, english, or french.")
+        raise ValueError(
+            "Unsupported language. Choose arabic, english, or french."
+        )
+
     return LANG_CODE_TO_NAME[key]
 
 
