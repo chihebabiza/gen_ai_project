@@ -328,6 +328,15 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "citations": [],
             "retrieved_refs": [],
         }
+    if len(question) > 2000:
+        return {
+            "status": "refused",
+            "refusal_type": "not_found",
+            "answer": REFUSAL_MESSAGES["not_found"][lang],
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+            "citations": [],
+            "retrieved_refs": [],
+        }
 
     # 1. Respectful guardrail: refuse fatwas and tafsir/interpretation requests immediately
     intent = detect_refusal_intent(question)
