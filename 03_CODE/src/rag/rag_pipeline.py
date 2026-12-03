@@ -227,64 +227,22 @@ def generate_answer(question: str, context: str, language: str, verses: list[dic
     if language not in LANGUAGE_NAMES:
         raise ValueError("Unsupported language.")
 
-    fallback = FALLBACK_MESSAGES[language]
-    by_ref = {f"{v['surah_id']}:{v['ayah_id']}": v for v in verses}
-
-    # Single-pass reference selection: Qwen2.5 selects ONLY the relevant
-    # [surah:ayah] references (or NOT_FOUND if off-topic), and we hydrate the
-    # verbatim verse text directly from the verified Tanzil database.
-    prompt = f"""You are a respectful assistant for a Quran Question-Answering system.
-Read the question and the 5 retrieved Quran verses below.
-
-Task:
-- Select ONLY the verse references [surah:ayah] from the list below that relate to or answer the question.
-- Reply ONLY with those references in brackets, e.g.: [2:153] [2:45]
-- Do NOT explain, do NOT interpret, and do NOT invent references.
-- If the question is completely unrelated to ALL 5 verses (such as sports, prices, modern news, or unrelated trivia), reply ONLY with: NOT_FOUND
-
-Verses:
-{context}
-
-Question: {question}
-
-Relevant references (or NOT_FOUND):"""
-
-    response = selector_llm.invoke(prompt)
-
-    raw = response.content.strip().translate(_ARABIC_DIGITS)
-
-    # Accept NOT_FOUND only as a complete response
-    if raw.upper() == "NOT_FOUND":
-        return fallback
-
-    # Extract only explicitly bracketed Quran references
-    bracketed_refs = re.findall(
-        r"\[\s*(\d{1,3})\s*:\s*(\d{1,3})\s*\]",
-        raw,
-    )
-
-    valid_refs = []
-    for surah, ayah in bracketed_refs:
-        ref = f"{int(surah)}:{int(ayah)}"
-
-        if ref in by_ref and ref not in valid_refs:
-            valid_refs.append(ref)
-
-    if not valid_refs:
-        return fallback
-
-    valid_refs = [r for r in extract_references(raw) if r in by_ref]
-    if not valid_refs:
-        return fallback
+    if not verses:
+        return FALLBACK_MESSAGES[language]
 
     lines = [GROUNDED_INTROS[language]]
-    for ref in valid_refs:
-        v = by_ref[ref]
-        surah_label = v.get("surah_name_ar", "") if language == "arabic" else v.get("surah_name_lat", "")
-        lines.append(f"- [{ref}] ({surah_label}): {v['text']}")
+
+    for verse in verses:
+        ref = f"{verse['surah_id']}:{verse['ayah_id']}"
+        surah_label = (
+            verse.get("surah_name_ar", "")
+            if language == "arabic"
+            else verse.get("surah_name_lat", "")
+        )
+
+        lines.append(f"- [{ref}] ({surah_label}): {verse['text']}")
 
     return "\n".join(lines)
-
 
 # ==========================================
 # 5. STRUCTURED RAG PIPELINE (FOR API & UI)
