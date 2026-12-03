@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from dataset_tools.quran_metadata import load_quran_corpus
 from rag.rag_pipeline import answer_question_structured
@@ -29,7 +29,7 @@ app.add_middleware(
 
 
 class AskRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=2000)
     lang: str = "en"
     source: str = "quran"
     top_k: int = 5
