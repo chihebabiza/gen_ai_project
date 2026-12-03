@@ -340,8 +340,17 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
         }
 
     # 4. Match citations to retrieved database records
-    cited_refs = set(extract_references(answer))
+    if not validate_references(answer, verses):
+        return {
+            "status": "refused",
+            "refusal_type": "not_found",
+            "answer": FALLBACK_MESSAGES[lang],
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+            "citations": [],
+            "retrieved_refs": retrieved_refs,
+        }
 
+    cited_refs = set(extract_references(answer))    
     cited_verses = [
         v for v in verses
         if f"{v['surah_id']}:{v['ayah_id']}" in cited_refs
