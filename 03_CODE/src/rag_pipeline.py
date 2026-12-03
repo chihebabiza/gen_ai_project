@@ -1,116 +1,51 @@
 
-import json
-import numpy as np
-from pathlib import Path
-from FlagEmbedding import BGEM3FlagModel
-import ollama
+import re
+
+from langchain_ollama import ChatOllama
+from langchain_retrieval import retrieve_verses
 
 
 # ==========================================
-# 1. PROJECT PATHS
+# 1. CONFIGURATION
 # ==========================================
 
-project_root = Path(__file__).parent.parent.parent
-
-dataset_path = project_root / "05_DATASETS" / "quran_multilingual.json"
-embeddings_dir = project_root / "05_DATASETS" / "bge_m3"
-
-
-# ==========================================
-# 2. LOAD DATASET
-# ==========================================
-
-print("Loading Quran dataset...")
-
-with open(dataset_path, "r", encoding="utf-8") as file:
-    dataset = json.load(file)
-
-print("Loaded", len(dataset), "verses.")
-
-
-# ==========================================
-# 3. LOAD EMBEDDINGS
-# ==========================================
-
-print("Loading embeddings...")
-
-embeddings = {
-    "arabic": np.load(embeddings_dir / "arabic_embeddings.npy"),
-    "english": np.load(embeddings_dir / "english_embeddings.npy"),
-    "french": np.load(embeddings_dir / "french_embeddings.npy")
+SUPPORTED_LANGUAGES = {
+    "1": "english",
+    "2": "french"
 }
 
-# Normalize embeddings once, when the application starts.
-normalized_embeddings = {}
+LANGUAGE_NAMES = {
+    "english": "English",
+    "french": "French"
+}
 
-for language, vectors in embeddings.items():
-    norms = np.linalg.norm(vectors, axis=1, keepdims=True)
-    normalized_embeddings[language] = (
-        vectors / np.maximum(norms, 1e-12)
-    )
+FALLBACK_MESSAGES = {
+    "english": "Not found in the provided text.",
+    "french": "Non trouvé dans le texte fourni."
+}
 
 
 # ==========================================
-# 4. LOAD BGE-M3
+# 2. INITIALIZE LOCAL LLM
 # ==========================================
 
-print("Loading BGE-M3...")
+print("Initializing Qwen2.5 3B through LangChain...")
 
-embedding_model = BGEM3FlagModel(
-    "BAAI/bge-m3",
-    use_fp16=False
+llm = ChatOllama(
+    model="qwen2.5:3b",
+    temperature=0.1
 )
 
-print("BGE-M3 loaded!")
+print("Qwen2.5 3B initialized successfully.")
 
 
 # ==========================================
-# 5. RETRIEVAL FUNCTION
+# 3. BUILD QURAN CONTEXT
 # ==========================================
 
-def retrieve_verses(question, language, top_k=5):
+def build_context(verses):
 
-    output = embedding_model.encode(
-        [question],
-        batch_size=1,
-        max_length=512,
-        return_dense=True,
-        return_sparse=False,
-        return_colbert_vecs=False
-    )
-
-    query_vector = output["dense_vecs"][0]
-
-    query_vector = query_vector / max(
-        np.linalg.norm(query_vector), 1e-12
-    )
-
-    scores = normalized_embeddings[language] @ query_vector
-
-    top_indices = np.argsort(scores)[-top_k:][::-1]
-
-    results = []
-
-    for index in top_indices:
-        results.append({
-            "surah_id": dataset[index]["surah_id"],
-            "ayah_id": dataset[index]["ayah_id"],
-            "arabic": dataset[index]["arabic"],
-            "english": dataset[index]["english"],
-            "french": dataset[index]["french"],
-            "score": float(scores[index])
-        })
-
-    return results
-
-
-# ==========================================
-# 6. BUILD CONTEXT
-# ==========================================
-
-def build_context(verses, language):
-
-    context = ""
+    context_parts = []
 
     for verse in verses:
 
@@ -118,106 +53,104 @@ def build_context(verses, language):
             f"{verse['surah_id']}:{verse['ayah_id']}"
         )
 
-        context += f"\nReference: {reference}\n"
+        context_parts.append(
+            f"Reference: {reference}\n"
+            f"Quran translation: {verse['text']}"
+        )
 
-        if language == "arabic":
-            context += f"Arabic: {verse['arabic']}\n"
-
-        elif language == "english":
-            context += f"English: {verse['english']}\n"
-
-        elif language == "french":
-            context += f"French: {verse['french']}\n"
-
-        context += "\n"
-
-    return context
+    return "\n\n".join(context_parts)
 
 
 # ==========================================
-# 7. GENERATE ANSWER
+# 4. VALIDATE QURAN REFERENCES
 # ==========================================
 
-def generate_answer(question, context, language):
+def validate_references(answer, verses):
 
-    language_names = {
-        "arabic": "Arabic",
-        "english": "English",
-        "french": "French"
+    allowed_references = {
+        f"{verse['surah_id']}:{verse['ayah_id']}"
+        for verse in verses
     }
 
-    answer_language = language_names[language]
-
-    prompt = f"""
-You are a Quran question-answering assistant.
-
-Your task is to answer the user's question using ONLY
-the Quran verses provided in the context.
-
-STRICT RULES:
-
-1. Answer in {answer_language}.
-2. Use only information supported by the provided verses.
-3. Never invent Quran verses or references.
-4. Cite the reference of every verse you use.
-5. Do not present personal opinions as Quranic teachings.
-6. If the provided verses do not contain enough information,
-   clearly say that the available verses are insufficient.
-7. Do not invent religious rulings or fatwas.
-8. Distinguish between the Quran's wording and your explanation.
-
-USER QUESTION:
-{question}
-
-RETRIEVED QURAN VERSES:
-{context}
-
-Write a clear, concise answer with Quran references.
-"""
-
-    response = ollama.chat(
-        model="qwen2.5:3b",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        options={
-            "temperature": 0.1
-        }
+    generated_references = re.findall(
+        r'\b(\d{1,3})\s*:\s*(\d{1,3})\b',
+        answer
     )
 
-    return response["message"]["content"]
+    for surah, ayah in generated_references:
+
+        reference = f"{int(surah)}:{int(ayah)}"
+
+        if reference not in allowed_references:
+
+            print(
+                f"WARNING: Invalid reference detected: {reference}"
+            )
+
+            return False
+
+    return True
 
 
 # ==========================================
-# 8. MAIN APPLICATION
+# 5. GENERATE GROUNDED ANSWER
 # ==========================================
 
-if __name__ == "__main__":
+def generate_answer(question, context, language, verses):
+
+    if language not in LANGUAGE_NAMES:
+        raise ValueError("Unsupported language.")
+
+    # Teacher's original prompt.
+    prompt = f"""
+You are a respectful assistant.
+
+Answer ONLY using the verses below.
+Cite the exact verse number (surah : ayah).
+Do not interpret.
+
+Verses:
+{context}
+
+Question: {question}
+
+Answer (with verse numbers):
+"""
+
+    response = llm.invoke(prompt)
+
+    answer = response.content.strip()
+
+    # Validate generated references.
+    if not validate_references(answer, verses):
+
+        print("Invalid Quran reference detected.")
+
+        return FALLBACK_MESSAGES[language]
+
+    return answer
+
+
+# ==========================================
+# 6. MAIN APPLICATION
+# ==========================================
+
+def main():
 
     print("\n====================================")
     print("MULTILINGUAL QURAN RAG SYSTEM")
     print("====================================")
 
     print("\nChoose your language:")
-    print("1 - Arabic")
-    print("2 - English")
-    print("3 - French")
+    print("1 - English")
+    print("2 - French")
 
     choice = input("\nYour choice: ").strip()
 
-    language_map = {
-        "1": "arabic",
-        "2": "english",
-        "3": "french"
-    }
-
-    if choice not in language_map:
+    if choice not in SUPPORTED_LANGUAGES:
         raise ValueError("Invalid language choice.")
 
-    language = language_map[choice]
+    language = SUPPORTED_LANGUAGES[choice]
 
     question = input("\nAsk your Quran question: ").strip()
 
@@ -226,13 +159,27 @@ if __name__ == "__main__":
 
     print("\nRetrieving relevant Quran verses...")
 
-    verses = retrieve_verses(question, language)
+    verses = retrieve_verses(
+        question=question,
+        language=language,
+        top_k=5
+    )
 
-    context = build_context(verses, language)
+    if not verses:
+        print("No Quran verses were retrieved.")
+        print(FALLBACK_MESSAGES[language])
+        return
+
+    context = build_context(verses)
 
     print("\nGenerating answer with Qwen2.5 3B...")
 
-    answer = generate_answer(question, context, language)
+    answer = generate_answer(
+        question=question,
+        context=context,
+        language=language,
+        verses=verses
+    )
 
     print("\n====================================")
     print("GENERATED ANSWER")
@@ -245,7 +192,18 @@ if __name__ == "__main__":
     print("====================================")
 
     for verse in verses:
+
         print(
-            f"{verse['surah_id']}:{verse['ayah_id']} "
-            f"(score: {verse['score']:.4f})"
+            f"\n{verse['surah_id']}:{verse['ayah_id']} "
+            f"(distance: {verse['distance']:.4f})"
         )
+
+        print(verse["text"])
+
+
+# ==========================================
+# 7. APPLICATION ENTRY POINT
+# ==========================================
+
+if __name__ == "__main__":
+    main()
