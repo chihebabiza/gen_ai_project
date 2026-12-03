@@ -73,12 +73,19 @@ def health():
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    return answer_question_structured(
-        question=req.question,
-        language=req.lang,
-        top_k=req.top_k,
-    )
+    try:
+        result = answer_question_structured(
+            question=req.question,
+            language=req.lang,
+            top_k=req.top_k,
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="An unexpected error occurred while processing your question.",
+        )
 
+    return result
 
 @app.get("/api/benchmark")
 def get_benchmark_results():
