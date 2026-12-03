@@ -32,7 +32,7 @@ app.add_middleware(
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     lang: str = "en"
-    source: str = "quran"
+    source: str = Field(default="quran", pattern="^quran$")
     top_k: int = Field(default=5, ge=1, le=10)
     @field_validator("lang")
     @classmethod
