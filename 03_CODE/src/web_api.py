@@ -34,6 +34,13 @@ class AskRequest(BaseModel):
     lang: str = "en"
     source: str = "quran"
     top_k: int = Field(default=5, ge=1, le=10)
+    @field_validator("lang")
+    @classmethod
+    def validate_language(cls, value: str) -> str:
+        if value not in {"en", "ar", "fr"}:
+            raise ValueError("Language must be en, ar, or fr.")
+        return value
+    
     @field_validator("question")
     @classmethod
     def question_must_not_be_blank(cls, value: str) -> str:
