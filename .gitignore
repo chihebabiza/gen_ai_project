@@ -9,3 +9,10 @@ __pycache__/
 
 # Generated embeddings
 05_DATASETS/bge_m3/
+
+# presentations
+cluade.html
+deepseek.html
+gemini.html
+gpt.html
+Quran_RAG_Second_Checkpoint_Presentation.html

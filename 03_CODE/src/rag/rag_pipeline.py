@@ -9,12 +9,6 @@ from retrieval.langchain_retrieval import retrieve_verses
 # 1. CONFIGURATION
 # ==========================================
 
-SUPPORTED_LANGUAGES = {
-    "1": "arabic",
-    "2": "english",
-    "3": "french",
-}
-
 LANG_CODE_TO_NAME = {
     "ar": "arabic",
     "en": "english",
@@ -416,48 +410,3 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
         "citations": citations,
         "retrieved_refs": retrieved_refs,
     }
-
-
-# ==========================================
-# 6. CLI APPLICATION
-# ==========================================
-
-def main():
-    print("\n====================================")
-    print("MULTILINGUAL QURAN RAG SYSTEM")
-    print("====================================")
-    print("\nChoose your language:")
-    print("1 - Arabic")
-    print("2 - English")
-    print("3 - French")
-
-    choice = input("\nYour choice: ").strip()
-    if choice not in SUPPORTED_LANGUAGES:
-        raise ValueError("Invalid language choice.")
-
-    language = SUPPORTED_LANGUAGES[choice]
-    question = input("\nAsk your Quran question: ").strip()
-    if not question:
-        raise ValueError("Question cannot be empty.")
-
-    result = answer_question_structured(question, language=language, top_k=5)
-
-    print("\n====================================")
-    print(f"STATUS: {result['status'].upper()} ({result['latency_ms']} ms)")
-    print("====================================")
-    print(result["answer"])
-
-    if result["citations"]:
-        print("\n====================================")
-        print("CITED VERSES")
-        print("====================================")
-        for cit in result["citations"]:
-            print(f"\n[{cit['ref']}] {cit['label']['en']} | score={cit['score']:.4f}")
-            print("AR:", cit["arabic"])
-            if language != "arabic":
-                key = "en" if language == "english" else "fr"
-                print(f"{language.upper()}:", cit["translation"][key])
-
-
-if __name__ == "__main__":
-    main()

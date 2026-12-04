@@ -8,7 +8,6 @@ langchain-community
 langchain-huggingface
 langchain-chroma
 langchain-ollama
-gradio
 fastapi
 uvicorn
 pydantic
