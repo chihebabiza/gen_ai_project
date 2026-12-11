@@ -18,17 +18,7 @@ LANG_CODE_TO_NAME = {
     "french": "french",
 }
 
-LANGUAGE_NAMES = {
-    "arabic": "Arabic",
-    "english": "English",
-    "french": "French",
-}
-
-FALLBACK_MESSAGES = {
-    "arabic": "غير موجود في النص المقدَّم.",
-    "english": "Not found in the provided text.",
-    "french": "Non trouvé dans le texte fourni.",
-}
+NOT_FOUND_MESSAGE = "Not found in the provided text."
 
 ERROR_MESSAGES = {
     "arabic": "حدث خطأ تقني أثناء معالجة سؤالك. يُرجى المحاولة مرة أخرى.",
@@ -36,41 +26,18 @@ ERROR_MESSAGES = {
     "french": "Une erreur technique s'est produite lors du traitement de votre question. Veuillez réessayer.",
 }
 
-GROUNDED_INTROS = {
-    "arabic": "الآيات القرآنية التالية من النص المسترجع تتعلق بسؤالك:",
-    "english": "The following Quranic verses from the retrieved text address your question:",
-    "french": "Les versets coraniques suivants extraits du texte retrouvé répondent à votre question :",
-}
-
-REFUSAL_MESSAGES = {
-    "not_found": FALLBACK_MESSAGES,
-    "fatwa": {
-        "arabic": "هذا النظام يقتصر على الاستشهاد بالآيات القرآنية ولا يُصدر فتاوى أو أحكاماً شرعية. يُرجى الرجوع إلى أهل العلم المختصين.",
-        "english": "This system only cites Quranic texts and does not issue religious rulings (fatwa). Please consult a qualified scholar.",
-        "french": "Ce système cite uniquement les textes coraniques et n'émet pas d'avis juridiques (fatwa). Veuillez consulter un savant qualifié.",
-    },
-    "interpretation": {
-        "arabic": "هذا النظام يستشهد بالآيات القرآنية دون تفسيرها. للاطلاع على المعاني يُرجى الرجوع إلى كتب التفسير المعتمدة أو أهل العلم.",
-        "english": "This system cites Quranic texts without interpreting them. For commentary, please refer to recognized works of tafsir or qualified scholars.",
-        "french": "Ce système cite les textes coraniques sans les interpréter. Pour un commentaire, reportez-vous aux ouvrages de tafsir reconnus ou à des savants qualifiés.",
-    },
-}
-
-_FATWA_PATTERNS = [
-    r"\b(fatwa|halal|haram|permissible|allowed|forbidden|lawful|unlawful|sinful|ruling)\b",
-    r"\bis it (okay|ok|allowed|permissible|halal|haram|forbidden|sin)\b",
-    r"\b(est-il|est il)\s+(permis|licite|autorise|autorisé|interdit|haram|halal)\b",
-    r"\b(avis juridique|fatwa|licite|illicite)\b",
-    r"(هل يجوز|ما حكم|أيجوز|حلال ام حرام|حلال أم حرام|فتوى|حكم شرعي)",
-]
-
-_INTERPRETATION_PATTERNS = [
-    r"\b(hidden meaning|deep meaning|symbolic meaning|interpret|interpretation|tafsir|tafseer|exegesis)\b",
-    r"\b(sens cache|sens caché|interpretation|interprétation|interpreter|interpréter|tafsir|signification cachee|signification cachée)\b",
-    r"(المعنى الخفي|المعنى الباطني|التفسير الباطني|تفسير الآية|تفسير الايه|ما المقصود بالآية|ما المقصود بالايه)",
-]
-
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+ANSWER_PROMPT = """You are a respectful assistant. Answer ONLY using the verses below.
+Cite the exact verse number (surah : ayah) . Do not interpret.
+If the answer is not in the verses, say: "Not found in the provided text."
+
+Verses :
+{verses}
+
+Question: {question}
+
+Answer (with verse numbers):"""
 
 
 # ==========================================
@@ -79,14 +46,14 @@ _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 print("Initializing Qwen2.5 3B through LangChain...")
 
-selector_llm = ChatOllama(
+answer_llm = ChatOllama(
     model="qwen2.5:3b",
     temperature=0.0,
-    num_predict=48,
+    num_predict=1024,
 )
 
 # Retained for compatibility with diagnostics/tests importing `llm`
-llm = selector_llm
+llm = answer_llm
 
 print("Qwen2.5 3B initialized successfully.")
 
@@ -113,29 +80,10 @@ def normalize_language(language: str) -> str:
     return LANG_CODE_TO_NAME[key]
 
 
-def _normalize_for_intent(text: str) -> str:
-    t = unicodedata.normalize("NFD", text.lower())
-    t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
-    t = re.sub(r"[أإآٱ]", "ا", t)
-    return unicodedata.normalize("NFC", t)
-
-
 def _strip_arabic_diacritics(text: str) -> str:
     t = unicodedata.normalize("NFD", text)
     t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
     return unicodedata.normalize("NFC", t)
-
-
-def detect_refusal_intent(question: str) -> str | None:
-    """Detect explicit requests for fatwas (rulings) or tafsir/hidden interpretation."""
-    norm_q = _normalize_for_intent(question)
-    for pat in _FATWA_PATTERNS:
-        if re.search(pat, norm_q):
-            return "fatwa"
-    for pat in _INTERPRETATION_PATTERNS:
-        if re.search(pat, norm_q):
-            return "interpretation"
-    return None
 
 
 def build_context(verses: list[dict], language: str = "english") -> str:
@@ -195,48 +143,21 @@ def validate_references(answer: str, verses: list[dict], require_citation: bool 
     return True
 
 
-def check_relevance(question: str, context: str) -> bool:
-    if not context or not context.strip():
-        return False
-
-    relevance_prompt = f"""Determine whether AT LEAST ONE of the Quran verses below relates to the question.
-Reply ONLY YES or NO.
-
-Question: {question}
-
-Verses:
-{context}
-
-Decision:"""
-
-    response = selector_llm.invoke(relevance_prompt)
-    return response.content.strip().upper().startswith("YES")
-
-
 # ==========================================
 # 4. GENERATE GROUNDED ANSWER
 # ==========================================
 
-def generate_answer(question: str, context: str, language: str, verses: list[dict]) -> str:
-    if language not in LANGUAGE_NAMES:
-        raise ValueError("Unsupported language.")
+def generate_answer(question: str, context: str) -> str:
+    prompt = ANSWER_PROMPT.format(verses=context, question=question)
+    response = answer_llm.invoke(prompt)
+    return response.content.strip()
 
-    if not verses:
-        return FALLBACK_MESSAGES[language]
 
-    lines = [GROUNDED_INTROS[language]]
-
-    for verse in verses:
-        ref = f"{verse['surah_id']}:{verse['ayah_id']}"
-        surah_label = (
-            verse.get("surah_name_ar", "")
-            if language == "arabic"
-            else verse.get("surah_name_lat", "")
-        )
-
-        lines.append(f"- [{ref}] ({surah_label}): {verse['text']}")
-
-    return "\n".join(lines)
+def format_cited_verses(verses: list[dict]) -> str:
+    return "\n".join(
+        f"[{verse['surah_id']}:{verse['ayah_id']}] {verse['text']}"
+        for verse in verses
+    )
 
 # ==========================================
 # 5. STRUCTURED RAG PIPELINE (FOR API & UI)
@@ -275,7 +196,7 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
         return {
             "status": "refused",
             "refusal_type": "not_found",
-            "answer": REFUSAL_MESSAGES["not_found"][lang],
+            "answer": NOT_FOUND_MESSAGE,
             "latency_ms": round((time.perf_counter() - t0) * 1000),
             "citations": [],
             "retrieved_refs": [],
@@ -284,25 +205,13 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
         return {
             "status": "refused",
             "refusal_type": "not_found",
-            "answer": REFUSAL_MESSAGES["not_found"][lang],
+            "answer": NOT_FOUND_MESSAGE,
             "latency_ms": round((time.perf_counter() - t0) * 1000),
             "citations": [],
             "retrieved_refs": [],
         }
 
-    # 1. Respectful guardrail: refuse fatwas and tafsir/interpretation requests immediately
-    intent = detect_refusal_intent(question)
-    if intent is not None:
-        return {
-            "status": "refused",
-            "refusal_type": intent,
-            "answer": REFUSAL_MESSAGES[intent][lang],
-            "latency_ms": round((time.perf_counter() - t0) * 1000),
-            "citations": [],
-            "retrieved_refs": [],
-        }
-
-    # 2. Retrieve top-k Quran verses
+    # 1. Retrieve top-k Quran verses
     try:
         verses = retrieve_verses(
             question=question,
@@ -322,36 +231,10 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "retrieved_refs": [],
         }
 
-    if not verses:
-        return {
-            "status": "refused",
-            "refusal_type": "not_found",
-            "answer": FALLBACK_MESSAGES[lang],
-            "latency_ms": round((time.perf_counter() - t0) * 1000),
-            "citations": [],
-            "retrieved_refs": [],
-        }
-
-    # 3. Verify relevance before displaying retrieved verses
+    # 2. Let the model decide whether the retrieved verses answer the question
     try:
         context = build_context(verses, language=lang)
-
-        if not check_relevance(question, context):
-            return {
-                "status": "refused",
-                "refusal_type": "not_found",
-                "answer": FALLBACK_MESSAGES[lang],
-                "latency_ms": round((time.perf_counter() - t0) * 1000),
-                "citations": [],
-                "retrieved_refs": retrieved_refs,
-            }
-
-        answer = generate_answer(
-            question=question,
-            context=context,
-            language=lang,
-            verses=verses,
-        )
+        answer = generate_answer(question=question, context=context)
     except Exception:
         return {
             "status": "error",
@@ -362,7 +245,7 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "retrieved_refs": retrieved_refs,
         }
 
-    if answer == FALLBACK_MESSAGES[lang]:
+    if answer == NOT_FOUND_MESSAGE:
         return {
             "status": "refused",
             "refusal_type": "not_found",
@@ -372,34 +255,36 @@ def answer_question_structured(question: str, language: str = "english", top_k: 
             "retrieved_refs": retrieved_refs,
         }
 
-    # 4. Match citations to retrieved database records
+    # Keep model citations within the retrieved records.
     if not validate_references(answer, verses):
         return {
             "status": "refused",
             "refusal_type": "not_found",
-            "answer": FALLBACK_MESSAGES[lang],
+            "answer": NOT_FOUND_MESSAGE,
             "latency_ms": round((time.perf_counter() - t0) * 1000),
             "citations": [],
             "retrieved_refs": retrieved_refs,
         }
 
-    cited_refs = set(extract_references(answer))    
-    cited_verses = [
-        v for v in verses
-        if f"{v['surah_id']}:{v['ayah_id']}" in cited_refs
-    ]
+    cited_refs = extract_references(answer)
+    verses_by_ref = {
+        f"{verse['surah_id']}:{verse['ayah_id']}": verse
+        for verse in verses
+    }
+    cited_verses = [verses_by_ref[ref] for ref in cited_refs]
 
     # Fail safely if the model did not provide a valid citation
     if not cited_verses:
         return {
             "status": "refused",
             "refusal_type": "not_found",
-            "answer": FALLBACK_MESSAGES[lang],
+            "answer": NOT_FOUND_MESSAGE,
             "latency_ms": round((time.perf_counter() - t0) * 1000),
             "citations": [],
             "retrieved_refs": retrieved_refs,
         }
 
+    answer = format_cited_verses(cited_verses)
     citations = [_format_citation(v) for v in cited_verses]
 
     return {
