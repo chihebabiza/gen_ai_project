@@ -1,0 +1,308 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\linespread{1.2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=teal!70!black,
+  urlcolor=teal!70!black,
+  citecolor=teal!70!black
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Ferhat Abbas Setif 1 University}
+\rhead{Project 10}
+\cfoot{\thepage}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!8},
+  frame=single,
+  rulecolor=\color{gray!35},
+  breaklines=true,
+  columns=fullflexible
+}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  {\Large\textbf{Ferhat Abbas Setif 1 University}}\\[0.35em]
+  {\large Faculty of Science}\\[0.25em]
+  {\large Department of Computer Science}\\[0.25em]
+  {\large Speciality: Artificial Intelligence (AI)}\\[1.8cm]
+
+  {\Huge\bfseries Technical Documentation}\\[0.7cm]
+  {\Large\bfseries Project 10}\\[0.5cm]
+  {\LARGE Multilingual Question-Answering System\\[0.2em]
+   on the Holy Quran (RAG)}\\[1.8cm]
+
+  {\large\textbf{Course:} Generative AI}\\[0.35em]
+  {\large\textbf{Group:} 2}\\[1.2cm]
+
+  \begin{minipage}{0.78\textwidth}
+    \begin{flushleft}
+      \textbf{Prepared by:}\\[0.3em]
+      Chiheb Abiza\\
+      BOUDJATIT Hichem\\
+      ZERARI Aissa yakoub\\[0.9em]
+      \textbf{Supervised by:}\\[0.3em]
+      Pr Abdelouahab Moussaoui
+    \end{flushleft}
+  \end{minipage}\\[1.2cm]
+
+  {\large\textbf{Academic Year:} 2026--2027}\\[0.35em]
+  {\large\textbf{Submission Date:} December 2026}
+\end{center}
+\vfill
+\end{titlepage}
+
+\begin{abstract}
+This document presents the technical architecture, design decisions, implementation details, engineering challenges, and quantitative evaluation of our Multilingual Quran Question-Answering (QA) system. Built on a Retrieval-Augmented Generation (RAG) architecture, the system indexes all 6,236 verses of the Holy Quran across Arabic, English, and French using \texttt{BAAI/bge-m3} embeddings, ChromaDB, and a local \texttt{qwen2.5:3b} language model served via Ollama. To address the morphological and orthographic challenges of classical Arabic, we introduce a 3-way Reciprocal Rank Fusion (RRF) retriever combining dense vectors, diacritic-normalized sparse lexical weights, and light-stemmed Arabic BM25. Furthermore, to guarantee theological respect and zero misquotation, the pipeline enforces deterministic refusal guardrails for \textit{fatwa} and \textit{tafsir} requests and hydrates every cited \texttt{[surah:ayah]} reference directly from the verified Tanzil database.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Introduction and Objectives}
+% ============================================================
+Religious texts are consulted daily by billions of people. While general-purpose Large Language Models (LLMs) can answer broad questions, they frequently misquote verses, fabricate chapter-and-verse numbers, or blend personal interpretation with scripture. In sensitive domains such as the Quran, a Question-Answering (QA) system must prioritize three strict requirements:
+
+\begin{enumerate}
+  \item \textbf{Precision:} Every cited reference (\texttt{surah:ayah}) and verse text must be exact and verified against an authoritative primary source.
+  \item \textbf{Respect:} The system must never issue religious rulings (\textit{fatwa}) or offer theological commentary (\textit{tafsir}); it must present only the text.
+  \item \textbf{Refusal:} Questions outside the Quranic corpus (e.g., sports, modern finance, general trivia) must be respectfully refused rather than answered from parametric memory.
+\end{enumerate}
+
+Our project implements a trilingual (\textbf{Arabic, English, French}) Quran QA system following these principles, exposed through a FastAPI backend (\texttt{web\_api.py}) and a responsive, RTL/LTR-aware web interface (\texttt{static/index.html}).
+
+% ============================================================
+\section{Dataset and Chunking Strategy}
+% ============================================================
+
+\subsection{Primary Corpus}
+We use verified XML distributions from the \textbf{Tanzil} project (\url{https://tanzil.net/download/}):
+\begin{itemize}
+  \item \textbf{Arabic:} \texttt{quran-simple.xml} (full simple script with diacritics, 114 Surahs).
+  \item \textbf{English:} \texttt{en.ahmedali.xml} (translation by Ahmed Ali).
+  \item \textbf{French:} \texttt{fr.hamidullah.xml} (translation by Muhammad Hamidullah).
+\end{itemize}
+
+The script \texttt{build\_multilingual\_dataset.py} parses all three XML files, strips invalid header comments in memory, verifies identical \texttt{(surah\_id, ayah\_id)} keys across all 114 Surahs, and merges them into a unified JSON corpus (\texttt{05\_DATASETS/quran\_multilingual.json}) containing \textbf{6,236 verse records}. Surah names in Arabic and transliterated Latin are loaded via \texttt{quran\_metadata.py}.
+
+\subsection{Chunking Strategy}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Rationale} \\ \midrule
+Chunk unit & 1 verse (\textit{ayah}) & Atomic semantic and citation unit \\
+Chunk overlap & 0 tokens & Verses are self-contained; avoids cross-verse citation ambiguity \\
+Embedding model & \texttt{BAAI/bge-m3} & Strong multilingual (AR/EN/FR) dense + sparse support \\
+Vector dimension & 1024 & Native BGE-M3 dense representation \\
+Top-$k$ retrieved & 5 verses & Balances context richness with 3B LLM attention \\ \bottomrule
+\end{tabular}
+\caption{Corpus chunking and indexing parameters.}
+\label{tab:chunking}
+\end{table}
+
+Each verse is indexed as a single atomic document. Unlike sliding-window chunking used in general PDFs, verse-level chunking guarantees a 1-to-1 mapping between a retrieved chunk and its exact \texttt{surah:ayah} citation.
+
+% ============================================================
+\section{System Architecture and Data Flow}
+% ============================================================
+
+\subsection{Modular Package Structure}
+The codebase under \texttt{03\_CODE/src/} is organized into six cohesive modules:
+\begin{itemize}
+  \item \textbf{\texttt{dataset\_tools/}:} \texttt{build\_multilingual\_dataset.py} and \texttt{quran\_metadata.py} (cached loader for all 6,236 verses and 114 Surah names).
+  \item \textbf{\texttt{embeddings/}:} \texttt{bge\_embeddings.py} provides a shared \texttt{BGEM3FlagModel} singleton with automatic offline HuggingFace cache detection, alongside batch scripts for dense (\texttt{.npy}) and normalized Arabic sparse (\texttt{.npz}) generation.
+  \item \textbf{\texttt{database/}:} \texttt{build\_chroma\_db.py} populates three ChromaDB collections (\texttt{quran\_arabic}, \texttt{quran\_english}, \texttt{quran\_french}) using cosine distance.
+  \item \textbf{\texttt{retrieval/}:} \texttt{langchain\_retrieval.py} routes Arabic queries to \texttt{ArabicHybridRetriever} (\texttt{arabic\_hybrid.py}) and English/French queries to ChromaDB Dense + \texttt{LatinBM25Index} (\texttt{latin\_bm25.py}).
+  \item \textbf{\texttt{rag/}:} \texttt{rag\_pipeline.py} implements intent guardrails, single-pass reference selection with \texttt{qwen2.5:3b}, reference validation, and verbatim Tanzil database hydration.
+  \item \textbf{\texttt{web\_api.py} \& \texttt{static/index.html}:} FastAPI server exposing \texttt{POST /ask}, \texttt{GET /api/health}, and \texttt{GET /api/benchmark} for the trilingual web UI.
+\end{itemize}
+
+\subsection{End-to-End Pipeline Data Flow}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  node distance=0.85cm and 0.9cm,
+  box/.style={rectangle, draw=teal!70!black, fill=teal!6, rounded corners=4pt, minimum height=0.9cm, minimum width=2.6cm, align=center, font=\small},
+  decision/.style={diamond, draw=orange!70!black, fill=orange!8, aspect=2.2, align=center, font=\small},
+  refuse/.style={rectangle, draw=red!70!black, fill=red!6, rounded corners=4pt, minimum height=0.85cm, minimum width=2.5cm, align=center, font=\small},
+  arrow/.style={-{Stealth[scale=1.1]}, thick}
+]
+  \node[box] (q) {User Question\\(AR / EN / FR)};
+  \node[decision, below=of q] (guard) {Fatwa or\\Tafsir Intent?};
+  \node[refuse, right=1.6cm of guard] (ref1) {Refuse Respectfully\\(\texttt{fatwa} / \texttt{interpretation})};
+
+  \node[box, below=of guard] (ret) {Hybrid Retrieval (Top-5)\\AR: 3-Way RRF \,|\, EN/FR: Dense+BM25};
+  \node[box, below=of ret] (llm) {\texttt{qwen2.5:3b} Selector\\Selects \texttt{[surah:ayah]} or \texttt{NOT\_FOUND}};
+  \node[decision, below=of llm] (found) {Valid Refs\\Found?};
+  \node[refuse, right=1.6cm of found] (ref2) {Refuse Out-of-Corpus\\(\texttt{not\_found})};
+  \node[box, below=of found, fill=green!7, draw=green!55!black] (hyd) {Verify \& Hydrate\\Verbatim Text from Tanzil JSON};
+
+  \draw[arrow] (q) -- (guard);
+  \draw[arrow] (guard) -- node[above, font=\scriptsize]{Yes} (ref1);
+  \draw[arrow] (guard) -- node[left, font=\scriptsize]{No} (ret);
+  \draw[arrow] (ret) -- (llm);
+  \draw[arrow] (llm) -- (found);
+  \draw[arrow] (found) -- node[above, font=\scriptsize]{No} (ref2);
+  \draw[arrow] (found) -- node[left, font=\scriptsize]{Yes} (hyd);
+\end{tikzpicture}
+\caption{End-to-end RAG pipeline data flow with guardrail and citation verification.}
+\label{fig:pipeline}
+\end{figure}
+
+% ============================================================
+\section{Technical Choices and Implementation Details}
+% ============================================================
+
+\subsection{Why \texttt{BAAI/bge-m3} for Embeddings?}
+We selected \texttt{BAAI/bge-m3} because it is a unified multilingual embedding model supporting over 100 languages (including Arabic, English, and French) and natively produces both \textbf{dense} (1024-dim) and \textbf{sparse lexical} representations. Reusing a single cached model instance (\texttt{get\_bge\_m3\_model()}) avoids loading multiple models into RAM.
+
+\subsection{Why \texttt{qwen2.5:3b} via Ollama?}
+Running locally via Ollama (\texttt{http://127.0.0.1:11434}) ensures full data privacy, zero API cost, and reproducible offline execution. Among compact 3B-parameter models, \texttt{qwen2.5:3b} provides strong multilingual instruction following across Arabic, English, and French while fitting comfortably in standard CPU/RAM environments.
+
+\subsection{3-Way Hybrid RRF for Arabic Retrieval}
+Standard dense retrieval alone fails on classical Arabic queries (Section~\ref{sec:difficulties}). We combine three complementary signals using Reciprocal Rank Fusion (RRF, $k=60$, candidate pool $1000$):
+\begin{equation}
+  \text{RRF}(d) = \frac{0.25}{60 + r_{\text{dense}}(d)} + \frac{0.35}{60 + r_{\text{sparse}}(d)} + \frac{0.40}{60 + r_{\text{bm25}}(d)}
+\end{equation}
+where:
+\begin{itemize}
+  \item $r_{\text{dense}}(d)$ is the rank from BGE-M3 dense cosine similarity against \texttt{arabic\_embeddings.npy}.
+  \item $r_{\text{sparse}}(d)$ is the rank from BGE-M3 normalized sparse lexical dot product computed via a \texttt{scipy.sparse.csr\_matrix} over \texttt{arabic\_sparse\_embeddings\_normalized.npz} ($<1$\,ms per query).
+  \item $r_{\text{bm25}}(d)$ is the rank from an in-memory inverted-index BM25 ($k_1=1.5, b=0.75$) over light-stemmed, diacritic-normalized Arabic tokens.
+\end{itemize}
+
+\subsection{Arabic Normalization and Light Stemming}
+To bridge modern undiacritized queries and classical Quranic orthography, \texttt{normalize\_arabic()} performs Unicode NFD decomposition, removes combining marks (\texttt{Mn}), strips tatweel (\texttt{ـ}), unifies Alef variants (\texttt{[أإآٱ]} $\rightarrow$ \texttt{ا}), and normalizes Alef Maqsura (\texttt{ى} $\rightarrow$ \texttt{ي}) and Teh Marbuta (\texttt{ة} $\rightarrow$ \texttt{ه}). Subsequently, \texttt{light\_stem\_arabic()} strips common Arabic proclitics (\texttt{وبال}, \texttt{بال}, \texttt{وال}, \texttt{لل}, \texttt{ال}, etc.) and suffixes (\texttt{ون}, \texttt{ين}, \texttt{ات}, \texttt{هم}, \texttt{ها}, etc.) when the remaining stem has at least 3 characters.
+
+\subsection{English and French Hybrid Retrieval}
+For English and French, \texttt{langchain\_retrieval.py} combines ChromaDB cosine similarity (top-40, weight $0.55$) with \texttt{LatinBM25Index} (top-100, weight $0.45$) using RRF ($k=60$) after stripping language-specific boilerplate stopwords.
+
+\subsection{Respectful Guardrails and Web API Contract}
+Before retrieval, \texttt{detect\_refusal\_intent()} checks for explicit \textit{fatwa} or \textit{tafsir} patterns in all three languages. The FastAPI backend (\texttt{web\_api.py}) exposes:
+\begin{lstlisting}
+POST /ask
+{ "question": "...", "lang": "en|ar|fr", "source": "quran" }
+
+-> 200 OK
+{
+  "status": "answered" | "refused",
+  "refusal_type": "not_found" | "fatwa" | "interpretation" | null,
+  "answer": "Grounded response with [surah:ayah] citations",
+  "latency_ms": 4010,
+  "citations": [
+    {
+      "ref": "2:153", "source": "quran",
+      "label": { "ar": "البقرة 2:153", "en": "Al-Baqarah 2:153", "fr": "Al-Baqarah 2:153" },
+      "arabic": "...", "translation": { "en": "...", "fr": "..." },
+      "score": 0.72, "verified": true
+    }
+  ]
+}
+\end{lstlisting}
+
+% ============================================================
+\section{Difficulties Encountered and Solutions}
+\label{sec:difficulties}
+% ============================================================
+
+\begin{enumerate}
+  \item \textbf{Arabic Diacritics (\textit{Tashkeel}) and Subword Splitting:}
+  The Quranic text in \texttt{quran-simple.xml} contains full diacritics, whereas user queries are undiacritized. Furthermore, BGE-M3's SentencePiece tokenizer splits Arabic proclitics inconsistently (e.g., \texttt{العسل} $\rightarrow$ \texttt{[\_الع, سل]} vs.\ \texttt{عسل} $\rightarrow$ \texttt{[\_عسل]}; \texttt{العدل} $\rightarrow$ \texttt{[\_العدل]} vs.\ \texttt{بالعدل} $\rightarrow$ \texttt{[\_بال, عدل]}), causing zero lexical overlap.
+  \textit{Solution:} Unicode NFD diacritic stripping, letter normalization, and light-stemmed Arabic BM25 fused with BGE-M3 dense and normalized sparse embeddings.
+
+  \item \textbf{Query Boilerplate Hijacking:}
+  Questions such as \textit{``What does the Quran say about...''}, \textit{``Que dit le Coran sur...''}, or \textit{``ماذا يقول القرآن عن...''} caused dense embeddings to retrieve meta-verses mentioning the word ``Quran'' or ``verses'' (\texttt{10:1}, \texttt{40:81}, \texttt{84:21}, \texttt{53:59}, \texttt{85:21}).
+  \textit{Solution:} Language-specific boilerplate stopword filtering (\texttt{STOPWORDS\_AR}, \texttt{STOPWORDS\_EN}, \texttt{STOPWORDS\_FR}) prior to query encoding.
+
+  \item \textbf{LLM Misquotation of Classical Arabic:}
+  When asked to reproduce Arabic verses, \texttt{qwen2.5:3b} occasionally altered diacritics or misquoted words (e.g., outputting \texttt{إِلَّاهُمَا إِلَّاهُ} instead of \texttt{إِلَّا إِيَّاهُ} in verse \texttt{17:23}).
+  \textit{Solution:} Decoupling \textit{reference selection} from \textit{text display}: the LLM outputs only \texttt{[surah:ayah]} references, and Python hydrates the verbatim text directly from \texttt{quran\_multilingual.json}.
+
+  \item \textbf{Double-Gate False Refusals and Latency:}
+  Using a separate binary \texttt{check\_relevance} LLM call before \texttt{generate\_answer} caused 18/36 false refusals (10/12 in French) and averaged 11.1\,s per query.
+  \textit{Solution:} Replacing the two-call chain with a single-pass \texttt{selector\_llm} prompt (\texttt{num\_predict=48}, \texttt{temperature=0.0}) reduced false refusals to 1/36 and cut average latency to 4.0\,s.
+
+  \item \textbf{Offline HuggingFace Hub Timeouts:}
+  In sandboxed or offline environments, \texttt{FlagEmbedding} spent $\sim$25\,s retrying Hub metadata requests at startup.
+  \textit{Solution:} \texttt{bge\_embeddings.py} performs a 0.8\,s socket check before importing \texttt{FlagEmbedding} and sets \texttt{HF\_HUB\_OFFLINE=1} automatically when offline.
+\end{enumerate}
+
+% ============================================================
+\section{Quantitative Results and Error Analysis}
+% ============================================================
+
+\subsection{Arabic Retrieval Ablation (12 Answerable Topics)}
+We evaluated four retrieval configurations on 12 Arabic topics from \texttt{qa\_benchmark\_51.json} using \texttt{evaluate\_arabic\_methods.py}:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Hit@5} & \textbf{P@5} & \textbf{R@5} & \textbf{MRR@5} & \textbf{Hit@10} & \textbf{MRR@10} \\ \midrule
+\texttt{dense\_raw} & 0.42 & 0.117 & 0.024 & 0.165 & 0.50 & 0.174 \\
+\texttt{sparse\_normalized} & 0.67 & 0.300 & 0.140 & 0.600 & 0.67 & 0.600 \\
+\texttt{bm25\_light\_stem} & 0.75 & 0.400 & 0.191 & 0.639 & \textbf{1.00} & 0.674 \\
+\texttt{hybrid\_3way\_rrf} & \textbf{0.83} & \textbf{0.533} & \textbf{0.217} & \textbf{0.767} & 0.92 & \textbf{0.779} \\ \bottomrule
+\end{tabular}
+\caption{Arabic retrieval ablation across 12 topics (\texttt{arabic\_retrieval\_comparison.json}).}
+\label{tab:ar_ablation}
+\end{table}
+
+\subsection{End-to-End 51-Question RAG Evaluation}
+We evaluated the full pipeline (\texttt{evaluate\_rag\_e2e.py}) on \textbf{51 questions} (17 per language: 12 answerable across 10 topics + 5 refusal cases covering \textit{fatwa}, \textit{interpretation}, and \textit{out-of-corpus}):
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Language} & \textbf{Hit@5} & \textbf{Verse Acc.} & \textbf{Cit. Prec.} & \textbf{Refusal Rate} & \textbf{False Ref.} & \textbf{Avg Latency} \\ \midrule
+Arabic (17Q) & 0.8333 & 0.7500 & 0.5250 & 1.0000 (5/5) & 0 / 12 & 4,541.7\,ms \\
+English (17Q) & 0.5833 & 0.5833 & 0.4634 & 1.0000 (5/5) & 1 / 12 & 3,452.6\,ms \\
+French (17Q) & 0.6667 & 0.6667 & 0.2917 & 1.0000 (5/5) & 0 / 12 & 4,037.6\,ms \\ \midrule
+\textbf{Overall (51Q)} & \textbf{0.6944} & \textbf{0.6667} & \textbf{0.4186} & \textbf{1.0000 (15/15)} & \textbf{1 / 36} & \textbf{4,010.6\,ms} \\ \bottomrule
+\end{tabular}
+\caption{End-to-end RAG evaluation results (\texttt{rag\_evaluation\_results.json}).}
+\label{tab:e2e}
+\end{table}
+
+\subsection{Error Analysis}
+\begin{itemize}
+  \item \textbf{Benchmark Ground-Truth Coverage:} On \texttt{AR\_10} (forgiveness) and \texttt{AR\_12} (knowledge), \texttt{hybrid\_3way\_rrf} retrieved genuinely relevant verses (\texttt{4:96}, \texttt{2:263}, \texttt{36:11} for forgiveness; \texttt{67:26}, \texttt{46:23}, \texttt{53:30} for knowledge) that were not listed in the partial manual target set.
+  \item \textbf{Translation Vocabulary Gap:} English and French queries achieved slightly lower \texttt{Hit@5} ($0.5833$ and $0.6667$) than Arabic ($0.8333$) because older translations (e.g., Ahmed Ali's ``fortitude'' for patience) use different synonyms than modern queries.
+  \item \textbf{3B Model Citation Precision:} \texttt{qwen2.5:3b} occasionally selects all 5 retrieved verses rather than filtering out tangential ones, lowering citation precision ($0.4186$ overall) while keeping verse accuracy high ($0.6667$).
+\end{itemize}
+
+% ============================================================
+\section{Conclusion and Future Work}
+% ============================================================
+The Multilingual Quran QA system meets all core Project 10 objectives: exact \texttt{[surah:ayah]} citation, zero misquotation via Tanzil database hydration, 100\% refusal accuracy on \textit{fatwa}, \textit{tafsir}, and out-of-corpus queries, and strong trilingual retrieval. Future work includes ingesting Sahih al-Bukhari and Sahih Muslim Hadith collections, supporting multiple translations per language, and upgrading to a larger local LLM for higher citation precision.
+
+\end{document}
+As this conversation gets longer, ChatGPT may lose track of details from earlier in the chat. Upgrade for more context in every conversation.
+
+
+
