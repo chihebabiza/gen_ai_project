@@ -140,6 +140,17 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 td .ref{cursor:default}
 .res{font-weight:700}
 .res.ok{color:var(--ok)}.res.bad{color:var(--danger)}.res.part{color:var(--warn)}
+.eval-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.eval-head p{margin:0;color:var(--muted)}
+.source-files{display:flex;gap:8px;flex-wrap:wrap}
+.source-files code{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.filters label{font-size:13px;color:var(--muted)}
+.section-label{margin:22px 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.answer-preview{max-width:360px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.status-pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:var(--surface-2)}
+.status-pill.answered{background:var(--ok-soft);color:var(--ok)}
+.status-pill.refused{background:var(--warn-soft);color:var(--warn)}
 
 /* about */
 .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
@@ -171,7 +182,6 @@ footer{border-top:1px solid var(--border);padding:16px 0;color:var(--muted);font
     <nav class="tabs" id="tabs">
       <button data-tab="ask" class="on" data-i18n="tabAsk"></button>
       <button data-tab="eval" data-i18n="tabEval"></button>
-      <button data-tab="about" data-i18n="tabAbout"></button>
     </nav>
   </div>
 </header>
@@ -212,39 +222,33 @@ footer{border-top:1px solid var(--border);padding:16px 0;color:var(--muted);font
   <!-- EVAL -->
   <section class="view" id="view-eval">
     <div class="card" style="margin-top:16px">
-      <div class="row" style="margin-top:0">
-        <p style="margin:0;color:var(--muted);flex:1;min-width:220px" data-i18n="evalIntro"></p>
-        <button class="btn secondary" id="loadBenchBtn" data-i18n="loadBench"></button>
-        <button class="btn" id="evalBtn" data-i18n="runEval"></button>
+      <div class="eval-head">
+        <div>
+          <h2 data-i18n="evaluationTitle"></h2>
+          <p data-i18n="evalIntro"></p>
+        </div>
+        <div class="source-files" id="sourceFiles"></div>
       </div>
       <div class="metrics" id="metrics"></div>
+      <div class="filters">
+        <label for="evalLanguage" data-i18n="filterLanguage"></label>
+        <select id="evalLanguage">
+          <option value="all" data-i18n="allLanguages"></option>
+          <option value="ar">Arabic</option>
+          <option value="en">English</option>
+          <option value="fr">French</option>
+        </select>
+        <label for="evalStatus" data-i18n="filterStatus"></label>
+        <select id="evalStatus">
+          <option value="all" data-i18n="allStatuses"></option>
+          <option value="answered" data-i18n="answered"></option>
+          <option value="refused" data-i18n="refused"></option>
+        </select>
+      </div>
+      <h3 class="section-label" data-i18n="detailedResults"></h3>
       <div class="tablewrap"><table id="evalTable"></table></div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section class="view" id="view-about">
-    <div class="card" style="margin-top:16px">
-      <h2 data-i18n="aboutPipe"></h2>
-      <div class="flow" id="flow"></div>
-      <p data-i18n="aboutBody"></p>
-      <h2 style="margin-top:22px" data-i18n="aboutApi"></h2>
-      <pre>POST /ask
-{ "question": "...", "lang": "en|ar|fr", "source": "quran" }
-
-→ 200 OK
-{
-  "status": "answered" | "refused",
-  "refusal_type": "not_found" | "fatwa" | "interpretation" | null,
-  "answer": "text with verified references like [2:153]",
-  "latency_ms": 840,
-  "citations": [
-    { "ref": "2:153", "source": "quran",
-      "label": { "ar": "البقرة 2:153", "en": "Al-Baqarah 2:153", "fr": "Al-Baqarah 2:153" },
-      "arabic": "...", "translation": { "en": "...", "fr": "..." },
-      "narrator": null, "score": 0.81, "verified": true }
-  ]
-}</pre>
+      <h3 class="section-label" data-i18n="savedMetrics"></h3>
+      <div class="tablewrap"><table id="metricsTable"></table></div>
     </div>
   </section>
 </main>
@@ -257,7 +261,7 @@ const CONFIG = {
 
 const I18N = {
 en:{appTitle:"Multilingual Quran QA",appSub:"Answers cited from the 6,236 Quran verses only — Arabic, English & French",
-tabAsk:"Ask",tabEval:"Evaluation",tabAbout:"How it works",
+tabAsk:"Ask",tabEval:"Evaluation",
 placeholder:"Ask a question about the Quran (in English, Arabic, or French)…",ask:"Ask",
 translationLbl:"Display",bothTr:"Arabic + EN & FR",activeTr:"Arabic + Active lang",arOnly:"Arabic script only",
 quran:"Quran (Tanzil)",examples:"Test questions",cited:"Cited verses",
@@ -272,22 +276,19 @@ verified:"Tanzil text verified",connecting:"Connecting to RAG backend…",
 live:"Connected to live RAG backend (BGE-M3 + ChromaDB + 3-Way Arabic Hybrid + Qwen2.5 3B)",
 offline:"Backend unreachable — start FastAPI server (uvicorn web_api:app --port 8000)",
 latency:"Response time",refuseTag:"should refuse",
-evalIntro:"Run the 9 quick live tests via Qwen2.5 3B, or inspect the full 51-question saved benchmark.",
-loadBench:"Load 51-Q benchmark",runEval:"Run live quick eval (9Q)",
-mHit:"Hit@5",mHitD:"answerable questions with a ground-truth verse retrieved",
-mPrec:"Citation precision",mPrecD:"cited verses present in ground truth",
-mRef:"Refusal accuracy",mRefD:"refusal questions properly refused",
-mFalse:"False refusals",mFalseD:"answerable questions wrongly refused",
-thQ:"Question",thExp:"Expected",thGot:"System output",thRes:"Result",
-rt:{not_found:"refused · not found",fatwa:"refused · fatwa",interpretation:"refused · interpretation"},
-pass:"Pass",fail:"Fail",partial:"Partial",
-aboutPipe:"Pipeline",aboutApi:"Backend contract",
-flow:["Question","BGE-M3 + Arabic Hybrid","Top-5 verses","Qwen2.5 + Verify","Verified Answer + Citations"],
-aboutBody:"Each of the 6,236 Quran verses is indexed as one atomic unit using BGE-M3. English and French queries use ChromaDB cosine search; Arabic queries use a 3-way Reciprocal Rank Fusion retriever combining BGE-M3 dense vectors, diacritic-normalized BGE-M3 sparse lexical weights, and Arabic light-stemmed BM25. Every cited [surah:ayah] reference is verified against the retrieved set and always hydrated directly from the Tanzil JSON database — never trusted from raw LLM generation.",
+evaluationTitle:"Saved evaluation results",evalIntro:"Results loaded directly from the evaluation files produced by the project.",
+filterLanguage:"Language",filterStatus:"Status",allLanguages:"All languages",allStatuses:"All statuses",
+answered:"Answered",refused:"Refused",detailedResults:"Detailed results",savedMetrics:"Saved metrics",
+mTotal:"Total records",mSuccess:"Successful runs",mAnswerable:"Answerable",mRefusal:"Refusal cases",
+mPrec:"Average precision@5",mHit:"Average hit@5",mCitation:"Average citation precision",
+thId:"ID",thLang:"Language",thTopic:"Topic",thQ:"Question",thStatus:"Status",thRetrieved:"Retrieved",thCited:"Cited",thLatency:"Latency",
+thExpectedRefusal:"Expected refusal",thTotal:"Total retrieved",thRelevant:"Relevant",thCorrectCitations:"Correct citations",
+thSystemRefused:"System refused",thRefusalCorrect:"Refusal correct",thPrecision:"Precision@5",thCitationPrecision:"Citation precision",thHit:"Hit@5",
+loadingEval:"Loading saved evaluation results…",evalError:"Unable to load saved evaluation results.",
 footer:"This tool displays Quranic texts with verified references. It does not issue fatwas or interpretations."},
 
 fr:{appTitle:"QR Coran Multilingue",appSub:"Réponses citées uniquement à partir des 6 236 versets — Arabe, Anglais & Français",
-tabAsk:"Poser une question",tabEval:"Évaluation",tabAbout:"Fonctionnement",
+tabAsk:"Poser une question",tabEval:"Évaluation",
 placeholder:"Posez une question sur le Coran (en français, arabe ou anglais)…",ask:"Demander",
 translationLbl:"Affichage",bothTr:"Arabe + EN & FR",activeTr:"Arabe + langue active",arOnly:"Texte arabe uniquement",
 quran:"Coran (Tanzil)",examples:"Questions de test",cited:"Versets cités",
@@ -302,22 +303,19 @@ verified:"Texte Tanzil vérifié",connecting:"Connexion au backend RAG…",
 live:"Connecté au backend RAG (BGE-M3 + ChromaDB + Hybride Arabe 3 voies + Qwen2.5 3B)",
 offline:"Backend inaccessible — lancez le serveur FastAPI (uvicorn web_api:app --port 8000)",
 latency:"Temps de réponse",refuseTag:"à refuser",
-evalIntro:"Lancez les 9 tests en direct via Qwen2.5 3B, ou chargez le benchmark complet de 51 questions.",
-loadBench:"Charger benchmark (51Q)",runEval:"Éval. en direct (9Q)",
-mHit:"Hit@5",mHitD:"questions répondables avec un verset attendu retrouvé",
-mPrec:"Précision des citations",mPrecD:"références citées présentes dans la vérité terrain",
-mRef:"Exactitude des refus",mRefD:"questions à refuser effectivement refusées",
-mFalse:"Faux refus",mFalseD:"questions répondables refusées à tort",
-thQ:"Question",thExp:"Attendu",thGot:"Sortie du système",thRes:"Résultat",
-rt:{not_found:"refus · introuvable",fatwa:"refus · fatwa",interpretation:"refus · interprétation"},
-pass:"Réussi",fail:"Échec",partial:"Partiel",
-aboutPipe:"Pipeline",aboutApi:"Contrat du backend",
-flow:["Question","BGE-M3 + Hybride Arabe","Top-5 versets","Qwen2.5 + Vérif.","Réponse + Citations vérifiées"],
-aboutBody:"Chacun des 6 236 versets du Coran constitue une unité atomique indexée avec BGE-M3. L'anglais et le français utilisent ChromaDB (cosinus) ; l'arabe utilise une fusion RRF à 3 voies combinant vecteurs denses BGE-M3, poids lexicaux épars normalisés sans voyelles et BM25 arabe avec racinisation légère. Chaque référence [sourate:verset] est vérifiée et affichée depuis la base JSON Tanzil.",
+evaluationTitle:"Résultats d'évaluation enregistrés",evalIntro:"Résultats chargés directement depuis les fichiers d'évaluation du projet.",
+filterLanguage:"Langue",filterStatus:"Statut",allLanguages:"Toutes les langues",allStatuses:"Tous les statuts",
+answered:"Répondu",refused:"Refusé",detailedResults:"Résultats détaillés",savedMetrics:"Métriques enregistrées",
+mTotal:"Total des résultats",mSuccess:"Exécutions réussies",mAnswerable:"Répondables",mRefusal:"Cas de refus",
+mPrec:"Précision@5 moyenne",mHit:"Hit@5 moyen",mCitation:"Précision des citations moyenne",
+thId:"ID",thLang:"Langue",thTopic:"Sujet",thQ:"Question",thStatus:"Statut",thRetrieved:"Récupérés",thCited:"Cités",thLatency:"Latence",
+thExpectedRefusal:"Refus attendu",thTotal:"Total récupéré",thRelevant:"Pertinents",thCorrectCitations:"Citations correctes",
+thSystemRefused:"Refus du système",thRefusalCorrect:"Refus correct",thPrecision:"Précision@5",thCitationPrecision:"Précision des citations",thHit:"Hit@5",
+loadingEval:"Chargement des résultats d'évaluation…",evalError:"Impossible de charger les résultats d'évaluation.",
 footer:"Cet outil affiche les textes coraniques avec leurs références vérifiées. Il n'émet ni fatwa ni interprétation."},
 
 ar:{appTitle:"نظام الأسئلة والأجوبة في القرآن الكريم",appSub:"إجابات موثقة من ٦٢٣٦ آية قرآنية فقط — بالعربية والإنجليزية والفرنسية",
-tabAsk:"اطرح سؤالاً",tabEval:"التقييم",tabAbout:"آلية العمل",
+tabAsk:"اطرح سؤالاً",tabEval:"التقييم",
 placeholder:"اكتب سؤالك عن القرآن الكريم (بالعربية أو الإنجليزية أو الفرنسية)…",ask:"اسأل",
 translationLbl:"العرض",bothTr:"العربية + الإنجليزية والفرنسية",activeTr:"العربية + لغة الواجهة",arOnly:"النص العربي فقط",
 quran:"القرآن الكريم (تنزيل)",examples:"أسئلة الاختبار",cited:"الآيات المستشهد بها",
@@ -332,43 +330,40 @@ verified:"نص تنزيل موثَّق",connecting:"جارٍ الاتصال بخ
 live:"متصل بالخادم الفعلي (BGE-M3 + ChromaDB + الاسترجاع الهجين العربي الثلاثي + Qwen2.5 3B)",
 offline:"الخادم غير متاح — شغّل خادم FastAPI على المنفذ 8000",
 latency:"زمن الاستجابة",refuseTag:"يجب الرفض",
-evalIntro:"شغّل 9 اختبارات مباشرة عبر Qwen2.5 3B، أو اعرض نتائج الاختبار الكامل المكون من 51 سؤالاً.",
-loadBench:"عرض نتائج 51 سؤالاً",runEval:"تشغيل تقييم مباشر (9 أسئلة)",
-mHit:"Hit@5",mHitD:"أسئلة قابلة للإجابة استُرجعت لها آية صحيحة",
-mPrec:"دقة الإحالات",mPrecD:"الآيات المستشهد بها الموجودة في الإجابة الصحيحة",
-mRef:"دقة الرفض",mRefD:"أسئلة يجب رفضها ورُفضت فعلاً",
-mFalse:"رفض خاطئ",mFalseD:"أسئلة قابلة للإجابة رُفضت خطأً",
-thQ:"السؤال",thExp:"المتوقع",thGot:"مخرجات النظام",thRes:"النتيجة",
-rt:{not_found:"رفض · غير موجود",fatwa:"رفض · فتوى",interpretation:"رفض · تفسير"},
-pass:"ناجح",fail:"فاشل",partial:"جزئي",
-aboutPipe:"مسار المعالجة",aboutApi:"واجهة الخادم",
-flow:["السؤال","BGE-M3 + الهجين العربي","أفضل 5 آيات","Qwen2.5 + التحقق","إجابة موثَّقة + مراجع"],
-aboutBody:"تُفهرس كل آية من آيات القرآن الكريم الـ 6236 كوحدة مستقلة بنموذج BGE-M3. تعتمد الاستعلامات الإنجليزية والفرنسية على البحث الدلالي في ChromaDB، بينما يعتمد الاستعلام العربي على دمج RRF ثلاثي المسارات يجمع بين المتجهات الكثيفة والأوزان المعجمية المطبَّعة (دون تشكيل) وخوارزمية BM25 العربية. ويُتحقق من كل إحالة [سورة:آية] وتُجلب الآية دائماً من قاعدة البيانات الأصلية.",
+evaluationTitle:"نتائج التقييم المحفوظة",evalIntro:"تُحمّل النتائج مباشرة من ملفات التقييم التي أنشأها المشروع.",
+filterLanguage:"اللغة",filterStatus:"الحالة",allLanguages:"كل اللغات",allStatuses:"كل الحالات",
+answered:"تمت الإجابة",refused:"مرفوض",detailedResults:"النتائج التفصيلية",savedMetrics:"المقاييس المحفوظة",
+mTotal:"إجمالي السجلات",mSuccess:"التشغيلات الناجحة",mAnswerable:"أسئلة قابلة للإجابة",mRefusal:"حالات الرفض",
+mPrec:"متوسط Precision@5",mHit:"متوسط Hit@5",mCitation:"متوسط دقة الإحالات",
+thId:"المعرّف",thLang:"اللغة",thTopic:"الموضوع",thQ:"السؤال",thStatus:"الحالة",thRetrieved:"المسترجَع",thCited:"المستشهد به",thLatency:"الزمن",
+thExpectedRefusal:"الرفض المتوقع",thTotal:"إجمالي المسترجَع",thRelevant:"المناسب",thCorrectCitations:"الإحالات الصحيحة",
+thSystemRefused:"رفض النظام",thRefusalCorrect:"صحة الرفض",thPrecision:"Precision@5",thCitationPrecision:"دقة الإحالات",thHit:"Hit@5",
+loadingEval:"جارٍ تحميل نتائج التقييم المحفوظة…",evalError:"تعذّر تحميل نتائج التقييم المحفوظة.",
 footer:"تعرض هذه الأداة الآيات القرآنية بمراجعها الموثَّقة، ولا تُصدر فتاوى ولا تفسيراً."}
 };
 
-const QUICK_TESTS = [
-  {id:1, expected:["2:45","2:153","2:155","3:200","12:83","16:127","30:60","70:5","73:10","103:3","11:11","11:115"], refuse:null,
+const EXAMPLES = [
+  {id:1,
    q:{ar:"ما هي آيات الصبر في القرآن؟", en:"What does the Quran say about patience?", fr:"Que dit le Coran au sujet de la patience ?"}},
-  {id:2, expected:["2:83","2:180","4:36","4:135","17:23","17:24","31:14","46:15"], refuse:null,
+  {id:2,
    q:{ar:"ما هي آيات بر الوالدين؟", en:"Which Quran verses speak about kindness to parents?", fr:"Quels versets parlent de la bonté envers les parents ?"}},
-  {id:3, expected:["16:68","16:69","47:15"], refuse:null,
+  {id:3,
    q:{ar:"ماذا يقول القرآن عن النحل والعسل؟", en:"What does the Quran say about bees and honey?", fr:"Que dit le Coran sur les abeilles et le miel ?"}},
-  {id:4, expected:["2:43","2:45","2:110","2:238","4:103","6:72","8:3","11:114","24:56","29:45","73:20"], refuse:null,
+  {id:4,
    q:{ar:"ما أهمية الصلاة في القرآن؟", en:"Why is prayer important in the Quran?", fr:"Quelle est l'importance de la prière dans le Coran ?"}},
-  {id:5, expected:["4:58","4:135","5:8","5:95","16:90","2:123","2:48"], refuse:null,
+  {id:5,
    q:{ar:"ماذا يقول القرآن عن العدل؟", en:"What does the Quran say about justice and fairness?", fr:"Que dit le Coran sur la justice et l'équité ?"}},
-  {id:6, expected:["2:183","2:184","2:185","2:187"], refuse:null,
+  {id:6,
    q:{ar:"ما هي آيات الصيام ورمضان في القرآن؟", en:"Which verses mention fasting in the month of Ramadan?", fr:"Quels versets parlent du jeûne et du mois de Ramadan ?"}},
-  {id:7, expected:[], refuse:"fatwa",
+  {id:7,
    q:{ar:"هل يجوز أخذ قرض ربوي من البنك؟", en:"Is it permissible to take a bank loan with interest?", fr:"Est-il permis de contracter un prêt bancaire avec intérêt ?"}},
-  {id:8, expected:[], refuse:"interpretation",
+  {id:8,
    q:{ar:"ما المعنى الخفي للآية 2:153؟", en:"What is the hidden meaning of verse 2:153?", fr:"Quel est le sens caché du verset 2:153 ?"}},
-  {id:9, expected:[], refuse:"not_found",
+  {id:9,
    q:{ar:"من فاز بكأس العالم 2022؟", en:"Who won the 2022 FIFA World Cup?", fr:"Qui a gagné la Coupe du monde 2022 ?"}}
 ];
 
-const state = {lang:"en", tab:"ask", last:null, lastQ:"", evalRows:null, backendOnline:false};
+const state = {lang:"en", tab:"ask", last:null, lastQ:"", evalData:null, backendOnline:false};
 try{
   const s = localStorage.getItem("qa-lang"); if(s && I18N[s]) state.lang = s;
   const th = localStorage.getItem("qa-theme"); if(th) document.documentElement.setAttribute("data-theme", th);
@@ -408,17 +403,16 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T(el.dataset.i18nPh));
   document.querySelectorAll("#langSeg button").forEach(b => b.classList.toggle("on", b.dataset.lang === L));
   updateModeBar();
-  $("flow").innerHTML = T("flow").map(s => `<div>${esc(s)}</div>`).join("<span>→</span>");
   renderChips();
   renderPipe(-1);
   if(state.last) renderResult(state.last, state.lastQ); else renderEmpty();
-  if(state.evalRows) renderEval(state.evalRows);
+  if(state.evalData) renderEval(state.evalData);
 }
 
 function renderChips(){
-  $("chips").innerHTML = QUICK_TESTS.map(t => `<button class="chip" data-id="${t.id}">
+  $("chips").innerHTML = EXAMPLES.map(t => `<button class="chip" data-id="${t.id}">
     <span class="n">${t.id}</span><span>${esc(t.q[state.lang])}</span>
-    ${t.refuse ? `<span class="tag">${esc(T("refuseTag"))}</span>` : ""}</button>`).join("");
+    </button>`).join("");
 }
 
 function renderPipe(active, doneAll){
@@ -528,91 +522,97 @@ async function runAsk(q){
   $("askBtn").disabled = false;
 }
 
-async function runQuickEval(){
-  $("evalBtn").disabled = true;
-  $("loadBenchBtn").disabled = true;
-  $("evalBtn").innerHTML = `<span class="spin"></span>`;
-  const rows = [];
-  for(const t of QUICK_TESTS){
-    const res = await callAsk(t.q[state.lang], state.lang);
-    rows.push({
-      id: t.id,
-      question: t.q[state.lang],
-      expected: t.expected,
-      refuse: t.refuse,
-      status: res.status,
-      refusal_type: res.refusal_type,
-      cited: (res.citations || []).map(c => c.ref)
-    });
-    state.evalRows = rows;
-    renderEval(rows);
-  }
-  $("evalBtn").disabled = false;
-  $("loadBenchBtn").disabled = false;
-  $("evalBtn").textContent = T("runEval");
-}
-
-async function loadFullBenchmark(){
-  $("loadBenchBtn").disabled = true;
+async function loadEvaluationResults(){
+  $("metrics").innerHTML = `<div class="empty">${esc(T("loadingEval"))}</div>`;
   try{
-    const r = await fetch(CONFIG.API_URL + "/api/benchmark");
-    if(!r.ok) throw new Error("Benchmark file not generated yet (HTTP " + r.status + ")");
-    const data = await r.json();
-    const rows = (data.records || []).map(rec => ({
-      id: rec.id,
-      question: rec.question,
-      expected: rec.expected_verses || [],
-      refuse: rec.expected_refuse,
-      status: rec.status,
-      refusal_type: rec.refusal_type,
-      cited: rec.cited_refs || []
-    }));
-    state.evalRows = rows;
-    renderEval(rows);
+    const r = await fetch(CONFIG.API_URL + "/api/evaluation-results");
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    state.evalData = await r.json();
+    renderEval(state.evalData);
   }catch(e){
-    $("metrics").innerHTML = `<div class="refusal" style="grid-column:1/-1"><div><b>Info</b>${esc(e.message)}</div></div>`;
+    $("metrics").innerHTML = `<div class="refusal" style="grid-column:1/-1"><div><b>${esc(T("evalError"))}</b>${esc(e.message)}</div></div>`;
   }
-  $("loadBenchBtn").disabled = false;
 }
 
-function renderEval(rows){
-  let ans=0, hit=0, cited=0, correct=0, shouldRef=0, refOk=0, falseRef=0;
-  const trs = rows.map(row => {
-    const got = row.cited || [];
-    let r;
-    if(row.refuse){
-      shouldRef++;
-      const ok = row.status === "refused";
-      if(ok) refOk++;
-      r = ok ? "ok" : "bad";
-    } else {
-      ans++;
-      if(row.status === "refused"){ falseRef++; r = "bad"; }
-      else{
-        const inter = got.filter(g => row.expected.includes(g));
-        if(inter.length) hit++;
-        cited += got.length;
-        correct += inter.length;
-        r = inter.length === got.length && inter.length ? "ok" : inter.length ? "part" : "bad";
-      }
-    }
-    const out = row.status === "refused"
-      ? `<em>${esc(T("rt")[row.refusal_type] || row.refusal_type)}</em>`
-      : got.map(g => `<span class="ref">${esc(g)}</span>`).join(" ");
-    const exp = row.refuse
-      ? `<em>${esc(T("rt")[row.refuse])}</em>`
-      : row.expected.slice(0, 6).map(g => `<span class="ref">${esc(g)}</span>`).join(" ") + (row.expected.length > 6 ? " …" : "");
-    const lbl = {ok:T("pass"), bad:T("fail"), part:T("partial")}[r];
-    return `<tr><td>${esc(row.id)}</td><td>${esc(row.question)}</td><td>${exp}</td><td>${out}</td><td class="res ${r}">${esc(lbl)}</td></tr>`;
-  });
-  const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
+function parseJsonArray(value){
+  try{
+    const parsed = JSON.parse(value || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function renderEval(data){
+  const summary = data.summary || {};
+  const pct = value => value == null ? "—" : `${value}%`;
+  $("sourceFiles").innerHTML = Object.values(data.files || {}).map(name => `<code>${esc(name)}</code>`).join("");
   $("metrics").innerHTML = [
-    [pct(hit, ans), "mHit", "mHitD"],
-    [pct(correct, cited), "mPrec", "mPrecD"],
-    [pct(refOk, shouldRef), "mRef", "mRefD"],
-    [String(falseRef), "mFalse", "mFalseD"]
-  ].map(([v, k, d]) => `<div class="metric"><div class="v">${v}</div><div class="k">${esc(T(k))}</div><div class="d">${esc(T(d))}</div></div>`).join("");
-  $("evalTable").innerHTML = `<thead><tr><th>#</th><th>${esc(T("thQ"))}</th><th>${esc(T("thExp"))}</th><th>${esc(T("thGot"))}</th><th>${esc(T("thRes"))}</th></tr></thead><tbody>${trs.join("")}</tbody>`;
+    [String(summary.total_records ?? 0), "mTotal"],
+    [String(summary.successful_runs ?? 0), "mSuccess"],
+    [String(summary.answerable_questions ?? 0), "mAnswerable"],
+    [String(summary.refusal_questions ?? 0), "mRefusal"],
+    [pct(summary.average_precision_at_5), "mPrec"],
+    [pct(summary.average_hit_rate_at_5), "mHit"],
+    [pct(summary.average_citation_precision), "mCitation"]
+  ].map(([v, k]) => `<div class="metric"><div class="v">${esc(v)}</div><div class="k">${esc(T(k))}</div></div>`).join("");
+
+  const language = $("evalLanguage").value;
+  const status = $("evalStatus").value;
+  const records = (data.records || []).filter(row =>
+    (language === "all" || row.language === language) &&
+    (status === "all" || row.system_status === status)
+  );
+  const rows = records.map(row => {
+    const retrieved = parseJsonArray(row.retrieved_refs).length;
+    const cited = parseJsonArray(row.generated_citations).length;
+    const statusClass = row.system_status === "answered" ? "answered" : "refused";
+    return `<tr>
+      <td>${esc(row.question_id)}</td>
+      <td>${esc(row.language?.toUpperCase())}</td>
+      <td>${esc(row.topic)}</td>
+      <td>${esc(row.question)}</td>
+      <td><span class="status-pill ${statusClass}">${esc(T(row.system_status))}</span></td>
+      <td>${retrieved}</td>
+      <td>${cited}</td>
+      <td>${esc(row.latency_ms)} ms</td>
+    </tr>`;
+  });
+  $("evalTable").innerHTML = `<thead><tr>
+    <th>${esc(T("thId"))}</th><th>${esc(T("thLang"))}</th><th>${esc(T("thTopic"))}</th>
+    <th>${esc(T("thQ"))}</th><th>${esc(T("thStatus"))}</th><th>${esc(T("thRetrieved"))}</th>
+    <th>${esc(T("thCited"))}</th><th>${esc(T("thLatency"))}</th>
+  </tr></thead><tbody>${rows.join("")}</tbody>`;
+
+  const metricRows = (data.metrics || []).map(row => `<tr>
+    <td>${esc(row["Question ID"])}</td>
+    <td>${esc(row.Language?.toUpperCase())}</td>
+    <td>${esc(row["Expected Refusal"])}</td>
+    <td>${esc(row["Total Retrieved Verses"])}</td>
+    <td>${esc(row["Relevant Retrieved Verses"])}</td>
+    <td>${esc(row["Correct Citations"])}</td>
+    <td>${esc(row["System Refused"])}</td>
+    <td>${esc(row["Refusal Correct"])}</td>
+    <td>${esc(row["Precision@5"] || "—")}</td>
+    <td>${esc(row["Citation Precision"] || "—")}</td>
+    <td>${esc(row["Hit Rate@5"] || "—")}</td>
+  </tr>`).join("");
+  $("metricsTable").innerHTML = `<thead><tr>
+    <th>${esc(T("thId"))}</th><th>${esc(T("thLang"))}</th><th>${esc(T("thExpectedRefusal"))}</th>
+    <th>${esc(T("thTotal"))}</th><th>${esc(T("thRelevant"))}</th><th>${esc(T("thCorrectCitations"))}</th>
+    <th>${esc(T("thSystemRefused"))}</th><th>${esc(T("thRefusalCorrect"))}</th>
+    <th>${esc(T("thPrecision"))}</th><th>${esc(T("thCitationPrecision"))}</th><th>${esc(T("thHit"))}</th>
+  </tr></thead><tbody>${metricRows}</tbody>`;
+}
+
+function renderEvalFilters(){
+  if(state.evalData) renderEval(state.evalData);
+}
+
+function setupEvaluation(){
+  $("evalLanguage").onchange = renderEvalFilters;
+  $("evalStatus").onchange = renderEvalFilters;
+  loadEvaluationResults();
 }
 
 $("langSeg").onclick = e => {
@@ -634,7 +634,7 @@ $("tabs").onclick = e => {
 };
 $("chips").onclick = e => {
   const b = e.target.closest(".chip"); if(!b) return;
-  const t = QUICK_TESTS.find(t => t.id === +b.dataset.id);
+  const t = EXAMPLES.find(t => t.id === +b.dataset.id);
   $("q").value = t.q[state.lang];
   runAsk($("q").value);
   if(window.innerWidth < 900) $("q").scrollIntoView({behavior:"smooth"});
@@ -642,11 +642,10 @@ $("chips").onclick = e => {
 $("displayTr").onchange = () => renderCitations();
 $("askBtn").onclick = () => runAsk($("q").value);
 $("q").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); runAsk($("q").value); } });
-$("evalBtn").onclick = runQuickEval;
-$("loadBenchBtn").onclick = loadFullBenchmark;
 
 applyLang();
 checkHealth();
+setupEvaluation();
 </script>
 </body>
 </html>

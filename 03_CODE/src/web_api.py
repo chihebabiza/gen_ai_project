@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 
@@ -10,9 +11,10 @@ from dataset_tools.quran_metadata import load_quran_corpus
 from rag.rag_pipeline import answer_question_structured
 
 SRC_DIR = Path(__file__).resolve().parent
-ROOT_DIR = SRC_DIR.parents[1]
 INDEX_HTML = SRC_DIR / "static" / "index.html"
-BENCHMARK_RESULTS_PATH = ROOT_DIR / "05_DATASETS" / "rag_evaluation_results.json"
+EVALUATION_RESULTS_DIR = SRC_DIR / "evaluation" / "evaluation_results"
+EVALUATION_DETAILS_PATH = EVALUATION_RESULTS_DIR / "evaluation_results.json"
+EVALUATION_METRICS_PATH = EVALUATION_RESULTS_DIR / "Quran_RAG_Statistics - Evaluation.csv"
 
 app = FastAPI(
     title="Multilingual Quran QA API",
@@ -87,27 +89,73 @@ def ask(req: AskRequest):
 
     return result
 
-@app.get("/api/benchmark")
-def get_benchmark_results():
-    if not BENCHMARK_RESULTS_PATH.exists():
+@app.get("/api/evaluation-results")
+def get_evaluation_results():
+    if not EVALUATION_DETAILS_PATH.exists() or not EVALUATION_METRICS_PATH.exists():
         raise HTTPException(
             status_code=404,
-            detail="Saved benchmark results not found. Run evaluate_rag_e2e.py first.",
+            detail="Saved evaluation results not found.",
         )
 
     try:
-        with open(BENCHMARK_RESULTS_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+        with EVALUATION_DETAILS_PATH.open("r", encoding="utf-8") as details_file:
+            details = json.load(details_file)
+
+        with EVALUATION_METRICS_PATH.open("r", encoding="utf-8-sig", newline="") as metrics_file:
+            metrics = list(csv.DictReader(metrics_file))
     except json.JSONDecodeError:
         raise HTTPException(
             status_code=500,
-            detail="Benchmark results file contains invalid JSON.",
+            detail="Evaluation details file contains invalid JSON.",
         )
     except OSError:
         raise HTTPException(
             status_code=500,
-            detail="Unable to read benchmark results file.",
+            detail="Unable to read saved evaluation results.",
         )
+
+    if not isinstance(details, list):
+        raise HTTPException(
+            status_code=500,
+            detail="Evaluation details file must contain a JSON list.",
+        )
+
+    def average_percentage(field: str) -> float | None:
+        values = []
+        for row in metrics:
+            raw_value = row.get(field, "").strip()
+            if raw_value.endswith("%"):
+                values.append(float(raw_value[:-1]))
+        return round(sum(values) / len(values), 2) if values else None
+
+    return {
+        "files": {
+            "details": EVALUATION_DETAILS_PATH.name,
+            "metrics": EVALUATION_METRICS_PATH.name,
+        },
+        "summary": {
+            "total_records": len(metrics),
+            "successful_runs": sum(
+                record.get("execution_status") == "SUCCESS" for record in details
+            ),
+            "answerable_questions": sum(
+                row.get("Expected Refusal") == "No" for row in metrics
+            ),
+            "refusal_questions": sum(
+                row.get("Expected Refusal") == "Yes" for row in metrics
+            ),
+            "correct_refusals": sum(
+                row.get("Expected Refusal") == "Yes"
+                and row.get("Refusal Correct") == "Yes"
+                for row in metrics
+            ),
+            "average_precision_at_5": average_percentage("Precision@5"),
+            "average_citation_precision": average_percentage("Citation Precision"),
+            "average_hit_rate_at_5": average_percentage("Hit Rate@5"),
+        },
+        "records": details,
+        "metrics": metrics,
+    }
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("web_api:app", host="127.0.0.1", port=8000, reload=False)
