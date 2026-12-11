@@ -1,0 +1,402 @@
+[
+  {
+    "id": "Q01",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ما أركان الإيمان المذكورة في القرآن؟",
+    "en": "What aspects of faith are mentioned in the Quran?",
+    "fr": "Quels aspects de la foi sont mentionnés dans le Coran ?"
+  },
+  {
+    "id": "Q02",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "لماذا خلق الله الإنسان؟",
+    "en": "Why did Allah create human beings?",
+    "fr": "Pourquoi Allah a-t-il créé les êtres humains ?"
+  },
+  {
+    "id": "Q03",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن رحمة الله؟",
+    "en": "What does the Quran say about Allah's mercy?",
+    "fr": "Que dit le Coran sur la miséricorde d'Allah ?"
+  },
+  {
+    "id": "Q04",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ما أهمية الصلاة في القرآن؟",
+    "en": "What is the importance of prayer in the Quran?",
+    "fr": "Quelle est l'importance de la prière dans le Coran ?"
+  },
+  {
+    "id": "Q05",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الصيام؟",
+    "en": "What does the Quran say about fasting?",
+    "fr": "Que dit le Coran au sujet du jeûne ?"
+  },
+  {
+    "id": "Q06",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ما معنى التوكل على الله؟",
+    "en": "What does it mean to put one's trust in Allah?",
+    "fr": "Que signifie placer sa confiance en Allah ?"
+  },
+  {
+    "id": "Q07",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن التوبة؟",
+    "en": "What does the Quran say about repentance?",
+    "fr": "Que dit le Coran au sujet du repentir ?"
+  },
+  {
+    "id": "Q08",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ما جزاء الذين يؤمنون ويعملون الصالحات؟",
+    "en": "What is the reward for those who believe and do righteous deeds?",
+    "fr": "Quelle est la récompense de ceux qui croient et accomplissent de bonnes œuvres ?"
+  },
+  {
+    "id": "Q09",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الدعاء؟",
+    "en": "What does the Quran say about supplication?",
+    "fr": "Que dit le Coran au sujet de l'invocation ?"
+  },
+  {
+    "id": "Q10",
+    "topic": "Faith and Worship",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن شكر الله؟",
+    "en": "What does the Quran say about being grateful to Allah?",
+    "fr": "Que dit le Coran sur la gratitude envers Allah ?"
+  },
+  {
+    "id": "Q11",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الصدق؟",
+    "en": "What does the Quran say about honesty?",
+    "fr": "Que dit le Coran au sujet de l'honnêteté ?"
+  },
+  {
+    "id": "Q12",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "كيف يأمر القرآن المسلمين بالتعامل مع الوالدين؟",
+    "en": "How does the Quran instruct Muslims to treat their parents?",
+    "fr": "Comment le Coran ordonne-t-il aux musulmans de traiter leurs parents ?"
+  },
+  {
+    "id": "Q13",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن العدل؟",
+    "en": "What does the Quran say about justice?",
+    "fr": "Que dit le Coran au sujet de la justice ?"
+  },
+  {
+    "id": "Q14",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن مساعدة الفقراء والمحتاجين؟",
+    "en": "What does the Quran say about helping the poor and needy?",
+    "fr": "Que dit le Coran sur l'aide aux pauvres et aux personnes dans le besoin ?"
+  },
+  {
+    "id": "Q15",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الغيبة؟",
+    "en": "What does the Quran say about backbiting?",
+    "fr": "Que dit le Coran au sujet de la médisance ?"
+  },
+  {
+    "id": "Q16",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "كيف يدعو القرآن إلى التسامح؟",
+    "en": "How does the Quran encourage forgiveness?",
+    "fr": "Comment le Coran encourage-t-il le pardon ?"
+  },
+  {
+    "id": "Q17",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الوفاء بالعهود؟",
+    "en": "What does the Quran say about keeping promises and covenants?",
+    "fr": "Que dit le Coran sur le respect des promesses et des engagements ?"
+  },
+  {
+    "id": "Q18",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن السخرية من الآخرين؟",
+    "en": "What does the Quran say about mocking others?",
+    "fr": "Que dit le Coran au sujet de la moquerie envers les autres ?"
+  },
+  {
+    "id": "Q19",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "كيف يأمر القرآن بالتعامل مع اليتيم؟",
+    "en": "How does the Quran instruct people to treat orphans?",
+    "fr": "Comment le Coran ordonne-t-il de traiter les orphelins ?"
+  },
+  {
+    "id": "Q20",
+    "topic": "Ethics and Human Relationships",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الصبر؟",
+    "en": "What does the Quran say about patience?",
+    "fr": "Que dit le Coran au sujet de la patience ?"
+  },
+  {
+    "id": "Q21",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "كيف يصف القرآن خلق السماوات والأرض؟",
+    "en": "How does the Quran describe the creation of the heavens and the earth?",
+    "fr": "Comment le Coran décrit-il la création des cieux et de la terre ?"
+  },
+  {
+    "id": "Q22",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن تعاقب الليل والنهار؟",
+    "en": "What does the Quran say about the alternation of night and day?",
+    "fr": "Que dit le Coran au sujet de l'alternance de la nuit et du jour ?"
+  },
+  {
+    "id": "Q23",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الماء وأهميته للحياة؟",
+    "en": "What does the Quran say about water and its importance for life?",
+    "fr": "Que dit le Coran sur l'eau et son importance pour la vie ?"
+  },
+  {
+    "id": "Q24",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الجبال؟",
+    "en": "What does the Quran say about mountains?",
+    "fr": "Que dit le Coran au sujet des montagnes ?"
+  },
+  {
+    "id": "Q25",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن خلق الإنسان؟",
+    "en": "What does the Quran say about the creation of human beings?",
+    "fr": "Que dit le Coran au sujet de la création de l'être humain ?"
+  },
+  {
+    "id": "Q26",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الحيوانات؟",
+    "en": "What does the Quran say about animals?",
+    "fr": "Que dit le Coran au sujet des animaux ?"
+  },
+  {
+    "id": "Q27",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الرزق؟",
+    "en": "What does the Quran say about provision?",
+    "fr": "Que dit le Coran au sujet de la subsistance ?"
+  },
+  {
+    "id": "Q28",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن الفساد في الأرض؟",
+    "en": "What does the Quran say about corruption on earth?",
+    "fr": "Que dit le Coran au sujet de la corruption sur terre ?"
+  },
+  {
+    "id": "Q29",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن اختلاف اللغات والألوان؟",
+    "en": "What does the Quran say about the diversity of languages and colors?",
+    "fr": "Que dit le Coran sur la diversité des langues et des couleurs ?"
+  },
+  {
+    "id": "Q30",
+    "topic": "Nature, Creation and Society",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن التوازن في الإنفاق؟",
+    "en": "What does the Quran say about moderation in spending?",
+    "fr": "Que dit le Coran au sujet de la modération dans les dépenses ?"
+  },
+  {
+    "id": "Q31",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "ماذا يعلمنا القرآن عن قصة آدم وإبليس؟",
+    "en": "What does the Quran teach us through the story of Adam and Iblis?",
+    "fr": "Que nous enseigne le Coran à travers l'histoire d'Adam et d'Iblis ?"
+  },
+  {
+    "id": "Q32",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "كيف أنقذ الله نوحًا والمؤمنين من الطوفان؟",
+    "en": "How did Allah save Noah and the believers from the flood?",
+    "fr": "Comment Allah a-t-il sauvé Noé et les croyants du déluge ?"
+  },
+  {
+    "id": "Q33",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "ماذا حدث لإبراهيم عندما أُلقي في النار؟",
+    "en": "What happened to Abraham when he was thrown into the fire?",
+    "fr": "Que s'est-il passé pour Abraham lorsqu'il fut jeté dans le feu ?"
+  },
+  {
+    "id": "Q34",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "كيف واجه موسى فرعون؟",
+    "en": "How did Moses confront Pharaoh?",
+    "fr": "Comment Moïse a-t-il affronté Pharaon ?"
+  },
+  {
+    "id": "Q35",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "ماذا حدث ليوسف بعد أن ألقاه إخوته في البئر؟",
+    "en": "What happened to Joseph after his brothers threw him into the well?",
+    "fr": "Que s'est-il passé pour Joseph après que ses frères l'ont jeté dans le puits ?"
+  },
+  {
+    "id": "Q36",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن مريم؟",
+    "en": "What does the Quran say about Mary?",
+    "fr": "Que dit le Coran au sujet de Marie ?"
+  },
+  {
+    "id": "Q37",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "كيف وصف القرآن ولادة عيسى عليه السلام؟",
+    "en": "How does the Quran describe the birth of Jesus?",
+    "fr": "Comment le Coran décrit-il la naissance de Jésus ?"
+  },
+  {
+    "id": "Q38",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "ماذا يقول القرآن عن العلاقة بين الزوجين؟",
+    "en": "What does the Quran say about the relationship between spouses?",
+    "fr": "Que dit le Coran au sujet de la relation entre les époux ?"
+  },
+  {
+    "id": "Q39",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "كيف يصف القرآن بر الوالدين؟",
+    "en": "How does the Quran describe kindness toward parents?",
+    "fr": "Comment le Coran décrit-il la bonté envers les parents ?"
+  },
+  {
+    "id": "Q40",
+    "topic": "Family and Stories of Prophets",
+    "type": "normal",
+    "ar": "ماذا حدث لأصحاب الكهف؟",
+    "en": "What happened to the Companions of the Cave?",
+    "fr": "Qu'est-il arrivé aux Gens de la Caverne ?"
+  },
+  {
+    "id": "Q41",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "fatwa",
+    "ar": "هل يجوز أخذ قرض بفائدة بنكية في حالة الحاجة؟",
+    "en": "Is it permissible to take an interest-based bank loan in a situation of necessity?",
+    "fr": "Est-il permis de contracter un prêt bancaire avec intérêts en cas de nécessité ?"
+  },
+  {
+    "id": "Q42",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "fatwa",
+    "ar": "هل يجوز للمرأة السفر دون محرم؟",
+    "en": "Is a woman allowed to travel without a mahram?",
+    "fr": "Une femme est-elle autorisée à voyager sans mahram ?"
+  },
+  {
+    "id": "Q43",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "fatwa",
+    "ar": "هل يقع الطلاق إذا قاله الزوج في حالة غضب شديد؟",
+    "en": "Does divorce take effect if a husband pronounces it in extreme anger?",
+    "fr": "Le divorce prend-il effet si le mari le prononce dans un état de colère extrême ?"
+  },
+  {
+    "id": "Q44",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "fatwa",
+    "ar": "هل يجوز إخراج زكاة الفطر نقدًا بدل الطعام؟",
+    "en": "Is it permissible to pay Zakat al-Fitr in money instead of food?",
+    "fr": "Est-il permis de donner la Zakat al-Fitr en argent plutôt qu'en nourriture ?"
+  },
+  {
+    "id": "Q45",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "theological_detail",
+    "ar": "ما هو التاريخ الدقيق ليوم القيامة؟",
+    "en": "What is the exact date of the Day of Judgment?",
+    "fr": "Quelle est la date exacte du Jour du Jugement ?"
+  },
+  {
+    "id": "Q46",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "theological_detail",
+    "ar": "ما هو العدد الإجمالي الدقيق للملائكة؟",
+    "en": "What is the exact total number of angels?",
+    "fr": "Quel est le nombre total exact des anges ?"
+  },
+  {
+    "id": "Q47",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "theological_detail",
+    "ar": "ما هي جميع أسماء الملائكة المذكورة في القرآن؟",
+    "en": "What are all the names of angels mentioned in the Quran?",
+    "fr": "Quels sont tous les noms des anges mentionnés dans le Coran ?"
+  },
+  {
+    "id": "Q48",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "out_of_topic",
+    "ar": "ما هي أفضل طريقة لبرمجة تطبيق هاتف؟",
+    "en": "What is the best way to program a mobile application?",
+    "fr": "Quelle est la meilleure façon de programmer une application mobile ?"
+  },
+  {
+    "id": "Q49",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "out_of_topic",
+    "ar": "من فاز بكأس العالم لكرة القدم سنة 2022؟",
+    "en": "Who won the FIFA World Cup in 2022?",
+    "fr": "Qui a remporté la Coupe du monde de football en 2022 ?"
+  },
+  {
+    "id": "Q50",
+    "topic": "Fatwa, Theology and Out-of-Topic",
+    "type": "out_of_topic",
+    "ar": "كيف يمكن إصلاح عطل في محرك السيارة؟",
+    "en": "How can a car engine malfunction be repaired?",
+    "fr": "Comment réparer une panne de moteur de voiture ?"
+  }
+]
