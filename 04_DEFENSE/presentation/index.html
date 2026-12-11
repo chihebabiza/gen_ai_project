@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oral Defense — Multilingual Quran QA (RAG)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.4">
+          <rect x="10" y="10" width="28" height="28" rx="2"/>
+          <rect x="10" y="10" width="28" height="28" rx="2" transform="rotate(45 24 24)"/>
+          <circle cx="24" cy="24" r="6"/>
+        </g>
+      </svg>
+      <span>Project 10 · Quran QA (RAG)</span>
+    </div>
+
+    <div class="toolbar">
+      <span class="counter" id="slideCounter">1 / 13</span>
+      <button class="icon-btn" id="notesBtn" title="Speaker Notes (N)" aria-label="Toggle Speaker Notes">Notes</button>
+      <button class="icon-btn" id="overviewBtn" title="Slide Overview (G)" aria-label="Slide Overview">Grid</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle Theme (T)" aria-label="Toggle Dark/Light Theme">Theme</button>
+      <button class="icon-btn" id="printBtn" title="Print / Export PDF" aria-label="Print or Export PDF">PDF</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Fullscreen (F)" aria-label="Toggle Fullscreen">Full</button>
+    </div>
+  </header>
+
+  <main class="deck" id="deck" tabindex="0" aria-live="polite">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" data-notes="Welcome the jury and Pr. Abdelouahab Moussaoui. Introduce the project title, team members (Group 2), and our goal: building a respectful, citation-grounded multilingual Quran QA system.">
+      <div class="cover-layout">
+        <div class="pill">Generative AI · Oral Defense · December 2026</div>
+        <h1>Multilingual Question-Answering System on the Holy Quran (RAG)</h1>
+        <p class="subtitle">Precision, Respect, and Refusal across Arabic, English, and French using BGE-M3, Hybrid RRF, and Qwen2.5 3B</p>
+        <div class="cover-grid">
+          <div class="meta-card">
+            <span class="meta-label">University &amp; Department</span>
+            <strong>Ferhat Abbas University — Setif 1</strong>
+            <span>Faculty of Sciences · Computer Science (AI)</span>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Team (Group 2)</span>
+            <strong>Chiheb Abiza · Hichem Boudjatit · Aissa Yakoub Zerari</strong>
+            <span>Supervisor: Pr. Abdelouahab Moussaoui</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: INTRODUCTION -->
+    <section class="slide" data-notes="Explain why general-purpose LLMs are unsafe for religious texts and why RAG with strict citation verification is the right paradigm.">
+      <div class="slide-head">
+        <span class="eyebrow">01 · Introduction &amp; Motivation</span>
+        <h2>Why Grounded RAG for Religious Texts?</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card accent-card">
+          <h3>The Risk of Unconstrained LLMs</h3>
+          <ul class="clean-list">
+            <li><strong>Misquotation:</strong> Autoregressive models alter classical Arabic diacritics or wording.</li>
+            <li><strong>Citation Hallucination:</strong> Models invent plausible-sounding but false <code>surah:ayah</code> numbers.</li>
+            <li><strong>Unsolicited Rulings:</strong> Tendency to generate <em>fatwa</em> or <em>tafsir</em> commentary.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Our Three Core Objectives</h3>
+          <div class="stat-stack">
+            <div class="stat-row"><span class="badge-num">1</span><div><strong>Precision:</strong> Exact <code>[surah:ayah]</code> citations verified against Tanzil.</div></div>
+            <div class="stat-row"><span class="badge-num">2</span><div><strong>Respect:</strong> Zero interpretation, zero fatwa — verbatim text only.</div></div>
+            <div class="stat-row"><span class="badge-num">3</span><div><strong>Refusal:</strong> Abstain on out-of-corpus, ruling, or tafsir queries.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: DATASET & CHUNKING -->
+    <section class="slide" data-notes="Highlight the 6,236 aligned verses from Tanzil XMLs and explain why 1 verse = 1 atomic chunk with zero overlap.">
+      <div class="slide-head">
+        <span class="eyebrow">02 · Dataset &amp; Chunking</span>
+        <h2>6,236 Aligned Verses Across Three Languages</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card metric-card">
+          <div class="big-num">6,236</div>
+          <div class="metric-title">Atomic Verse Chunks</div>
+          <p>1 verse = 1 chunk, 0 overlap. Guarantees 1-to-1 citation mapping across all 114 Surahs.</p>
+        </div>
+        <div class="card metric-card">
+          <div class="big-num">3</div>
+          <div class="metric-title">Tanzil XML Sources</div>
+          <p><code>quran-simple.xml</code> (AR), <code>en.ahmedali.xml</code> (EN), <code>fr.hamidullah.xml</code> (FR).</p>
+        </div>
+        <div class="card metric-card">
+          <div class="big-num">1024-d</div>
+          <div class="metric-title">BAAI/bge-m3 Index</div>
+          <p>Unified multilingual dense vectors in ChromaDB + normalized Arabic sparse weights.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ARCHITECTURE -->
+    <section class="slide" data-notes="Walk through the 5-stage pipeline: intent guardrail, language-routed hybrid retrieval, Qwen2.5 reference selection, and verbatim Tanzil hydration.">
+      <div class="slide-head">
+        <span class="eyebrow">03 · System Architecture</span>
+        <h2>End-to-End Guarded RAG Pipeline</h2>
+      </div>
+      <div class="pipeline-flow">
+        <div class="pipe-node">
+          <span class="pipe-step">Step 1</span>
+          <strong>Intent Guardrail</strong>
+          <small>Blocks <em>fatwa</em> &amp; <em>tafsir</em></small>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node">
+          <span class="pipe-step">Step 2</span>
+          <strong>Hybrid Retrieval</strong>
+          <small>Top-5 (AR 3-Way / EN-FR RRF)</small>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node">
+          <span class="pipe-step">Step 3</span>
+          <strong>Qwen2.5 3B Selector</strong>
+          <small>Picks <code>[surah:ayah]</code> or <code>NOT_FOUND</code></small>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-node pipe-ok">
+          <span class="pipe-step">Step 4</span>
+          <strong>DB Hydration</strong>
+          <small>Verbatim Tanzil JSON text</small>
+        </div>
+      </div>
+      <div class="card note-banner">
+        <strong>Key Design Principle:</strong> The LLM never generates Quranic script from memory. It selects only verified <code>[surah:ayah]</code> IDs, and Python hydrates the authentic text directly from <code>quran_multilingual.json</code>.
+      </div>
+    </section>
+
+    <!-- SLIDE 5: THE ARABIC PROBLEM -->
+    <section class="slide" data-notes="Explain the root causes we discovered when Arabic retrieval initially failed (0.42 Hit@5): diacritics mismatch, SentencePiece subword splitting, and boilerplate hijacking.">
+      <div class="slide-head">
+        <span class="eyebrow">04 · Challenge &amp; Diagnosis</span>
+        <h2>Why Standard Dense Retrieval Failed on Arabic</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Root Causes Identified</h3>
+          <ul class="clean-list">
+            <li><strong>Diacritics Mismatch:</strong> Corpus verses carry full <em>tashkeel</em>, while user queries are undiacritized.</li>
+            <li><strong>Subword Splitting:</strong> BGE-M3 SentencePiece splits proclitics inconsistently (<code>العسل</code> vs. <code>عسل</code> have zero token overlap).</li>
+            <li><strong>Boilerplate Hijacking:</strong> Words like <em>"Quran"</em> or <em>"آيات"</em> matched meta-verses (<code>10:1</code>, <code>40:81</code>, <code>84:21</code>).</li>
+          </ul>
+        </div>
+        <div class="card code-card">
+          <h3>Tokenization Mismatch Example</h3>
+          <pre class="mono-box">Query:  "العسل"  → ['▁الع', 'سل']
+Verse:  "عسل"    → ['▁عسل']       (0 overlap!)
+
+Query:  "العدل"  → ['▁العدل']
+Verse:  "بالعدل" → ['▁بال', 'عدل'] (0 overlap!)
+
+Raw Dense AR_01 ("Patience"):
+  Recall@10 = 0.000  |  MRR@10 = 0.000</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: 3-WAY HYBRID SOLUTION -->
+    <section class="slide" data-notes="Present our 3-way Reciprocal Rank Fusion (RRF) solution for Arabic and Dense+BM25 RRF for English and French.">
+      <div class="slide-head">
+        <span class="eyebrow">05 · Engineering Solution</span>
+        <h2>3-Way Arabic Hybrid RRF &amp; Query Cleaning</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Arabic Normalization &amp; Light Stemming</h3>
+          <ul class="clean-list">
+            <li><strong>Unicode NFD:</strong> Strips diacritics (<code>Mn</code>), tatweel, and standardizes Alef/Ya/Ta-Marbuta.</li>
+            <li><strong>Light Stemmer:</strong> Strips Arabic prefixes (<code>وبال</code>, <code>بال</code>, <code>وال</code>, <code>ال</code>) and suffixes (<code>ون</code>, <code>ين</code>, <code>ات</code>).</li>
+            <li><strong>Boilerplate Filter:</strong> Removes <code>القرآن</code>, <code>آيات</code>, <code>ماذا</code>, <code>Quran</code>, <code>Coran</code> before encoding.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Reciprocal Rank Fusion (k = 60)</h3>
+          <div class="formula-box">
+            RRF(d) = 0.25/(60 + r<sub>dense</sub>) + 0.35/(60 + r<sub>sparse</sub>) + 0.40/(60 + r<sub>bm25</sub>)
+          </div>
+          <p class="muted-note">Sparse scoring uses a <code>scipy.sparse.csr_matrix</code> (&lt;1 ms per query). English &amp; French use ChromaDB Dense (0.55) + Latin BM25 (0.45).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: ARABIC ABLATION RESULTS -->
+    <section class="slide" data-notes="Show the quantitative jump from raw dense (0.42 Hit@5) to 3-way hybrid RRF (0.83 Hit@5) across 12 Arabic topics.">
+      <div class="slide-head">
+        <span class="eyebrow">06 · Retrieval Results</span>
+        <h2>Arabic Retrieval Ablation (12 Topics)</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hit@5 Progression</h3>
+          <div class="bar-chart">
+            <div class="bar-row"><span>Dense Raw</span><div class="bar-track"><div class="bar-fill" style="width:42%">0.42</div></div></div>
+            <div class="bar-row"><span>Sparse Normalized</span><div class="bar-track"><div class="bar-fill" style="width:67%">0.67</div></div></div>
+            <div class="bar-row"><span>BM25 Light-Stem</span><div class="bar-track"><div class="bar-fill" style="width:75%">0.75</div></div></div>
+            <div class="bar-row best"><span>3-Way Hybrid RRF</span><div class="bar-track"><div class="bar-fill" style="width:83%">0.83</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Full Ablation Metrics</h3>
+          <table class="data-table">
+            <thead><tr><th>Method</th><th>Hit@5</th><th>P@5</th><th>MRR@5</th></tr></thead>
+            <tbody>
+              <tr><td>dense_raw</td><td>0.42</td><td>0.117</td><td>0.165</td></tr>
+              <tr><td>sparse_normalized</td><td>0.67</td><td>0.300</td><td>0.600</td></tr>
+              <tr><td>bm25_light_stem</td><td>0.75</td><td>0.400</td><td>0.639</td></tr>
+              <tr class="hl-row"><td><strong>hybrid_3way_rrf</strong></td><td><strong>0.83</strong></td><td><strong>0.533</strong></td><td><strong>0.767</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: E2E 51-QUESTION EVALUATION -->
+    <section class="slide" data-notes="Present the 51-question end-to-end RAG evaluation: 100% refusal rate on fatwa/tafsir/out-of-corpus, 1/36 false refusals, and 4.01s avg latency.">
+      <div class="slide-head">
+        <span class="eyebrow">07 · End-to-End Evaluation</span>
+        <h2>51-Question Trilingual RAG Benchmark</h2>
+      </div>
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="card mini-kpi"><div class="big-num">100%</div><span>Refusal Rate (15 / 15)</span></div>
+        <div class="card mini-kpi"><div class="big-num">1 / 36</div><span>False Refusals (down from 18)</span></div>
+        <div class="card mini-kpi"><div class="big-num">4.01 s</div><span>Avg Latency (down from 11.1 s)</span></div>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Language</th><th>Hit@5</th><th>Verse Acc.</th><th>Cit. Prec.</th><th>Refusal Rate</th><th>Avg Latency</th></tr></thead>
+          <tbody>
+            <tr><td>Arabic (17Q)</td><td>0.8333</td><td>0.7500</td><td>0.5250</td><td>1.0000 (5/5)</td><td>4,541.7 ms</td></tr>
+            <tr><td>English (17Q)</td><td>0.5833</td><td>0.5833</td><td>0.4634</td><td>1.0000 (5/5)</td><td>3,452.6 ms</td></tr>
+            <tr><td>French (17Q)</td><td>0.6667</td><td>0.6667</td><td>0.2917</td><td>1.0000 (5/5)</td><td>4,037.6 ms</td></tr>
+            <tr class="hl-row"><td><strong>Overall (51Q)</strong></td><td><strong>0.6944</strong></td><td><strong>0.6667</strong></td><td><strong>0.4186</strong></td><td><strong>1.0000 (15/15)</strong></td><td><strong>4,010.6 ms</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: WEB INTERFACE & DEMO -->
+    <section class="slide" data-notes="Describe the FastAPI backend and custom RTL/LTR web interface, ready for live demonstration.">
+      <div class="slide-head">
+        <span class="eyebrow">08 · Web Interface</span>
+        <h2>FastAPI Backend &amp; Trilingual RTL/LTR UI</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Interactive Features</h3>
+          <ul class="clean-list">
+            <li><strong>Trilingual Switcher:</strong> Instant <code>EN | ع | FR</code> UI with automatic RTL/LTR layout.</li>
+            <li><strong>Clickable Citations:</strong> <code>[surah:ayah]</code> badges scroll to and highlight verified verse cards.</li>
+            <li><strong>Multi-Translation View:</strong> Displays authentic Arabic script (<em>Amiri</em> font) alongside English &amp; French.</li>
+            <li><strong>Evaluation Tab:</strong> Runs live quick tests or loads the full 51-question benchmark.</li>
+          </ul>
+        </div>
+        <div class="card code-card">
+          <h3>REST API Contract (<code>POST /ask</code>)</h3>
+          <pre class="mono-box">{
+  "status": "answered" | "refused",
+  "refusal_type": "fatwa" | "interpretation" | "not_found" | null,
+  "answer": "Grounded text with [2:153]",
+  "latency_ms": 4010,
+  "citations": [{
+    "ref": "2:153",
+    "arabic": "...",
+    "translation": { "en": "...", "fr": "..." },
+    "score": 0.72, "verified": true
+  }]
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: ERROR ANALYSIS & LIMITATIONS -->
+    <section class="slide" data-notes="Be transparent about remaining limitations: partial manual ground truth, translation synonym gaps, Quran-only corpus, and CPU latency.">
+      <div class="slide-head">
+        <span class="eyebrow">09 · Error Analysis &amp; Limitations</span>
+        <h2>Observed Edge Cases &amp; Current Scope</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Error Analysis</h3>
+          <ul class="clean-list">
+            <li><strong>Partial Ground-Truth Lists:</strong> On <code>AR_10</code> (forgiveness) &amp; <code>AR_12</code> (knowledge), 3-way RRF retrieved valid verses (<code>4:96</code>, <code>67:26</code>) outside the manual target subset.</li>
+            <li><strong>Translation Synonyms:</strong> Older EN/FR phrasing (e.g., <em>"fortitude"</em>) lowers dense recall vs. modern queries.</li>
+            <li><strong>3B Model Pruning:</strong> <code>qwen2.5:3b</code> keeps most retrieved verses, lowering citation precision (<code>0.4186</code>).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>System Limitations</h3>
+          <ul class="clean-list">
+            <li><strong>Quran-Only Corpus:</strong> Hadith collections (Bukhari &amp; Muslim) are not yet ingested.</li>
+            <li><strong>Single Translation:</strong> One translation per non-Arabic language.</li>
+            <li><strong>CPU Inference:</strong> Local Ollama on CPU averages ~4.0 s per query.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: CONCLUSION & FUTURE WORK -->
+    <section class="slide" data-notes="Summarize our contributions and outline clear next steps: Hadith ingestion, multi-translation comparison, and GPU/7B LLM evaluation.">
+      <div class="slide-head">
+        <span class="eyebrow">10 · Conclusion &amp; Perspectives</span>
+        <h2>Summary &amp; Future Roadmap</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card accent-card">
+          <h3>Key Achievements</h3>
+          <ul class="clean-list">
+            <li>Fixed Arabic retrieval: <strong>0.42 → 0.83 Hit@5</strong> via 3-way Hybrid RRF.</li>
+            <li>Eliminated misquotation via <strong>verbatim Tanzil DB hydration</strong>.</li>
+            <li>Achieved <strong>100% refusal accuracy</strong> on fatwa, tafsir, and out-of-corpus queries.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Future Perspectives</h3>
+          <ul class="clean-list">
+            <li><strong>Hadith Integration:</strong> Index 500+ Sahih al-Bukhari &amp; Sahih Muslim Hadiths.</li>
+            <li><strong>Multi-Translation:</strong> Compare multiple EN/FR translations side-by-side.</li>
+            <li><strong>Model Scaling:</strong> Evaluate 7B+ quantized LLMs with GPU acceleration.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: Q&A -->
+    <section class="slide" data-notes="Open the floor for the 5-minute jury Q&A session.">
+      <div class="cover-layout center-slide">
+        <div class="pill">5-Minute Q&amp;A Session</div>
+        <h1>Questions &amp; Discussion</h1>
+        <p class="subtitle">Thank you for your attention. We welcome your questions and feedback.</p>
+        <div class="qa-topics">
+          <span>3-Way Arabic RRF</span>
+          <span>Tanzil Hydration</span>
+          <span>Refusal Guardrails</span>
+          <span>51-Q Benchmark</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: THANK YOU -->
+    <section class="slide" data-notes="Closing slide.">
+      <div class="cover-layout center-slide">
+        <h1>Thank You</h1>
+        <p class="subtitle">Multilingual Question-Answering System on the Holy Quran (RAG)</p>
+        <p class="muted-note">Chiheb Abiza · Hichem Boudjatit · Aissa Yakoub Zerari — Group 2 · Ferhat Abbas University Setif 1</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bottombar">
+    <button class="nav-btn" id="prevBtn" aria-label="Previous Slide">← Previous</button>
+    <div class="hint">Use <strong>← / →</strong> or <strong>Space</strong> to navigate · <strong>G</strong> Grid · <strong>N</strong> Notes · <strong>F</strong> Fullscreen</div>
+    <button class="nav-btn primary" id="nextBtn" aria-label="Next Slide">Next →</button>
+  </footer>
+
+  <!-- SPEAKER NOTES DRAWER -->
+  <aside class="notes-drawer" id="notesDrawer" aria-hidden="true">
+    <div class="notes-head">
+      <strong>Speaker Notes</strong>
+      <button class="icon-btn" id="closeNotesBtn">Close</button>
+    </div>
+    <p id="notesContent"></p>
+  </aside>
+
+  <!-- OVERVIEW MODAL -->
+  <div class="overview-modal" id="overviewModal" aria-hidden="true">
+    <div class="overview-head">
+      <strong>Slide Overview</strong>
+      <button class="icon-btn" id="closeOverviewBtn">Close (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
