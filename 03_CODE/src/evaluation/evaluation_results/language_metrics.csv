@@ -1,0 +1,4 @@
+Language,Hit@5,Verse Accuracy,Citation Precision,Refusal Rate,Avg Latency (ms)
+AR,55.0,95.83,100.0,90.0,6754.04
+EN,72.5,83.65,100.0,100.0,6144.02
+FR,70.0,83.75,101.25,100.0,6343.54
