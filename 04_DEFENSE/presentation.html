@@ -1577,79 +1577,8 @@
       }
 
       /* ============================================================
-   NOTES
-   ============================================================ */
-      .notes {
-        position: fixed;
-        bottom: 0;
-        right: 0;
-        width: min(500px, 42vw);
-        height: 0;
-        z-index: 60;
-        background: linear-gradient(180deg, #1a1a1a, #0f0f0f);
-        color: #eee;
-        display: flex;
-        flex-direction: column;
-        transition: height 0.35s var(--ease-out);
-        overflow: hidden;
-        border-radius: 14px 14px 0 0;
-        box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.3);
-        border-top: 2px solid var(--gold);
-      }
-      .notes.open {
-        height: 46vh;
-      }
-      .notes-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 18px;
-        background: linear-gradient(90deg, var(--teal-2), var(--teal));
-        font-size: clamp(11px, 1vw, 13px);
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        font-family: var(--f-sans);
-      }
-      .notes-header .icon-btn {
-        background: rgba(255, 255, 255, 0.15);
-        color: #fff;
-        border-color: transparent;
-        width: 26px;
-        height: 26px;
-        font-size: 16px;
-      }
-      .notes-body {
-        padding: 16px 20px;
-        overflow-y: auto;
-        font-size: clamp(11px, 1.05vw, 14px);
-        line-height: 1.65;
-        font-family: var(--f-sans);
-      }
-      .notes-body p {
-        margin-bottom: 12px;
-      }
-      .notes-body strong {
-        color: var(--gold-2);
-        font-family: var(--f-serif);
-        font-style: italic;
-        font-size: 1.08em;
-      }
-      .notes-body .time {
-        display: inline-block;
-        background: rgba(212, 169, 76, 0.2);
-        color: var(--gold-2);
-        padding: 2px 9px;
-        border-radius: 6px;
-        font-size: 10px;
-        font-weight: 700;
-        font-family: var(--f-mono);
-        margin-right: 8px;
-      }
-
-      /* ============================================================
    OVERLAYS
    ============================================================ */
-      .help-overlay,
       .overview {
         position: fixed;
         inset: 0;
@@ -1660,43 +1589,8 @@
         justify-content: center;
         backdrop-filter: blur(8px);
       }
-      .help-overlay.open,
       .overview.open {
         display: flex;
-      }
-      .help-card {
-        background: var(--parchment);
-        padding: clamp(22px, 3.4vh, 36px) clamp(26px, 3.2vw, 44px);
-        border-radius: var(--radius);
-        max-width: 540px;
-        width: 90%;
-        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
-        border: 1px solid rgba(184, 137, 43, 0.3);
-      }
-      .help-card h3 {
-        font-family: var(--f-serif);
-        font-size: clamp(18px, 2vw, 24px);
-        color: var(--teal);
-        margin-bottom: 18px;
-        font-weight: 800;
-        letter-spacing: -0.01em;
-      }
-      .help-tbl {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: clamp(11px, 1.05vw, 14px);
-        margin-bottom: 20px;
-      }
-      .help-tbl td {
-        padding: 7px 12px;
-        border-bottom: 1px solid rgba(20, 20, 20, 0.06);
-      }
-      .help-tbl td:first-child {
-        color: var(--teal);
-        font-weight: 700;
-        width: 130px;
-        font-family: var(--f-mono);
-        font-size: 0.92em;
       }
       .btn {
         background: var(--teal);
@@ -1836,8 +1730,6 @@
         .topbar,
         .dots,
         .progress,
-        .notes,
-        .help-overlay,
         .overview {
           display: none !important;
         }
@@ -1880,10 +1772,6 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="btn-help" class="icon-btn" title="Help (?)">?</button>
-        <button id="btn-notes" class="icon-btn" title="Speaker notes (N)">
-          N
-        </button>
         <button id="btn-overview" class="icon-btn" title="Overview (O)">
           ⊞
         </button>
@@ -2970,124 +2858,10 @@
         </div>
       </section>
 
-      <!-- HIDDEN Q&A -->
-      <section class="slide slide-qa" data-slide="qa" data-hidden="true">
-        <div class="slide-header">
-          <span class="kicker">Backup · Q&amp;A</span>
-          <h2>Anticipated questions</h2>
-        </div>
-        <div class="qa-grid">
-          <details>
-            <summary>Why qwen2.5:3b and not 7B?</summary>
-            <p>
-              Fits CPU/RAM, fully offline, strong multilingual instruction
-              following. 7B is future work; the selector task only needs short
-              reference output (48 tokens).
-            </p>
-          </details>
-          <details>
-            <summary>Why no Hadith?</summary>
-            <p>
-              Scope decision: 6,236 verified Quran verses first, with exact
-              citation first. Hadith ingestion (Bukhari + Muslim, narrator +
-              grade) is explicit future work.
-            </p>
-          </details>
-          <details>
-            <summary>How do you guarantee no misquotation?</summary>
-            <p>
-              The LLM never writes Arabic text. It selects
-              <span class="mono">[surah:ayah]</span> refs only; Python hydrates
-              verbatim from
-              <span class="mono">quran_multilingual.json</span> (Tanzil).
-            </p>
-          </details>
-          <details>
-            <summary>What about theological neutrality?</summary>
-            <p>
-              Deterministic guardrail before retrieval refuses
-              <em>fatwa</em> and <em>tafsir</em> intents. The system cites only;
-              it never explains.
-            </p>
-          </details>
-          <details>
-            <summary>Why 3-way RRF and not a learned re-ranker?</summary>
-            <p>
-              RRF is calibration-free, fast (&lt;1 ms sparse), and needs no
-              training data. It nearly doubled Hit@5. A cross-encoder re-ranker
-              is future work.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Why is Arabic Hit@5 0.83 in one result and 55% in another?
-            </summary>
-            <p>
-              They are different evaluations. 0.83 comes from the retrieval
-              ablation on 12 Arabic queries; 55% comes from the end-to-end
-              50-question benchmark.
-            </p>
-          </details>
-        </div>
-      </section>
     </main>
 
     <nav class="dots" id="dots" aria-label="Slide navigation"></nav>
 
-    <aside class="notes" id="notes" aria-hidden="true">
-      <div class="notes-header">
-        <span
-          >Speaker notes — <span id="notesSlideNum">1</span>/14 · step
-          <span id="notesStep">0</span></span
-        ><button id="notesClose" class="icon-btn">×</button>
-      </div>
-      <div class="notes-body" id="notesBody"></div>
-    </aside>
-
-    <div class="help-overlay" id="helpOverlay" aria-hidden="true">
-      <div class="help-card">
-        <h3>Keyboard shortcuts</h3>
-        <table class="help-tbl">
-          <tr>
-            <td class="mono">→ / Space</td>
-            <td>Reveal next fragment, then next slide</td>
-          </tr>
-          <tr>
-            <td class="mono">←</td>
-            <td>Hide last fragment, then previous slide</td>
-          </tr>
-          <tr>
-            <td class="mono">Home / End</td>
-            <td>First / last slide</td>
-          </tr>
-          <tr>
-            <td class="mono">N</td>
-            <td>Toggle speaker notes</td>
-          </tr>
-          <tr>
-            <td class="mono">O</td>
-            <td>Toggle overview</td>
-          </tr>
-          <tr>
-            <td class="mono">F</td>
-            <td>Toggle fullscreen</td>
-          </tr>
-          <tr>
-            <td class="mono">P</td>
-            <td>Print / export PDF</td>
-          </tr>
-          <tr>
-            <td class="mono">Q</td>
-            <td>Jump to Q&amp;A backup slides</td>
-          </tr>
-          <tr>
-            <td class="mono">?</td>
-            <td>This help</td>
-          </tr>
-        </table>
-        <button id="helpClose" class="btn">Close</button>
-      </div>
-    </div>
 
     <div class="overview" id="overview" aria-hidden="true">
       <div class="overview-header">
@@ -3269,28 +3043,9 @@
               e.preventDefault();
               goSlide(visible.length - 1, true);
               break;
-            case "n":
-            case "N":
-              toggleNotes();
-              break;
-            case "o":
-            case "O":
-              toggleOverview();
-              break;
             case "f":
             case "F":
               toggleFull();
-              break;
-            case "p":
-            case "P":
-              window.print();
-              break;
-            case "q":
-            case "Q":
-              hiddenSlides[0] && showRaw(hiddenSlides[0]);
-              break;
-            case "?":
-              toggleHelp();
               break;
             case "Escape":
               closeAll();
@@ -3314,50 +3069,6 @@
           { passive: true },
         );
 
-        /* ---------- NOTES ---------- */
-        const notesEl = document.getElementById("notes");
-        const notesBody = document.getElementById("notesBody");
-        const SPEAKER = {
-          1: `<p><span class="time">0:30</span><strong>Open.</strong> "Good morning. We are Group 2 — Chiheb, Hichem, and Aissa. Today we present our Multilingual Question-Answering system on the Holy Quran, built as a Retrieval-Augmented Generation pipeline with verified citations."</p>`,
-          2: `<p><span class="time">1:30</span><strong>Motivate.</strong> "General LLMs fail on sacred text in three ways: they misquote and hallucinate citations — for example, on verse 17:23 the model once wrote <em>illahuma illahu</em> instead of <em>illa iyyahu</em>. They also offer unsolicited tafsir or fatwa, and they answer out-of-corpus questions from memory."</p>`,
-          3: `<p><span class="time">1:00</span><strong>Objectives.</strong> "Three non-negotiable pillars: precision — exact surah:ayah verified against Tanzil; respect — cite only, never interpret; and refusal — respectfully decline anything outside the corpus."</p>`,
-          4: `<p><span class="time">1:30</span><strong>Dataset.</strong> "Three verified Tanzil XML files — Arabic, Ahmed Ali English, Hamidullah French — merged after verifying identical surah:ayah keys: 6,236 aligned verses. Each verse is one atomic chunk, zero overlap, embedded with BGE-M3 into 1024 dimensions."</p>`,
-          5: `<p><span class="time">2:00</span><strong>Architecture — core slide.</strong> Walk top to bottom. "Guardrail first — fatwa/tafsir refused before retrieval. Then hybrid retrieval top-5. qwen2.5:3b selects only [surah:ayah] refs or NOT_FOUND. Valid refs are hydrated verbatim from Tanzil JSON. The LLM never writes the Arabic — it only picks the number. This decoupling is the key safety property."</p>`,
-          6: `<p><span class="time">1:30</span><strong>Problem.</strong> "Dense retrieval alone gets Hit@5 = 0.42 on Arabic. Two reasons: full tashkeel in the Quran vs. undiacritized queries; and SentencePiece splits proclitics inconsistently — <em>al-asal</em> → [_al, sal] while <em>asal</em> → [_asal]. Same root, zero overlap."</p>`,
-          7: `<p><span class="time">1:30</span><strong>Solution.</strong> "Fused three complementary signals via RRF: dense 0.25, normalized sparse 0.35, light-stemmed BM25 0.40. BM25 weight is highest because exact lexical overlap matters most in classical Arabic. EN/FR use the same idea with dense+BM25 after stripping boilerplate."</p>`,
-          8: `<p><span class="time">1:30</span><strong>Safety.</strong> "Three guardrails: A — refuse fatwa/tafsir before retrieval. B — single-pass selector: 3B model outputs only references. C — verbatim hydration: Python fills Arabic from Tanzil. The example shows what the model once produced vs. what we now return for 17:23."</p>`,
-          9: `<p><span class="time">2:00</span><strong>Headline.</strong> "Hit@5 jumped 0.42 → 0.83 — almost doubled. MRR@5 0.165 → 0.767 — 4.6×. Hit@10 reaches 0.92. Strongest evidence that the 3-way RRF design was necessary."</p>`,
-          10: `<p><span class="time">2:00</span><strong>End-to-end.</strong> "On the 50-question benchmark, each in three languages, 150 cases in total: Hit@5 is 65.83%, verse accuracy 87.74%, citation precision 100%, and we correctly refused 29 of 30 refusal cases. Average latency is 6.41 seconds on CPU."</p>`,
-          11: `<p><span class="time">1:00</span><strong>Demo.</strong> "FastAPI backend and web interface. POST /ask returns a status, a refusal type, a citations array with the verified verses, and the retrieved references."</p>`,
-          12: `<p><span class="time">1:30</span><strong>War stories.</strong> Five problems, five fixes. Highlight #4: on an earlier development set, the double gate caused 18/36 false refusals at 11 s; the single-pass selector cut this to 1/36 at 4 s.</p>`,
-          13: `<p><span class="time">1:00</span><strong>Analysis.</strong> "Possible causes of misses are incomplete ground truth and translation vocabulary gaps. One Arabic refusal case failed. Limitations: Quran-only, a single translation per language, and CPU-only inference."</p>`,
-          14: `<p><span class="time">0:30</span><strong>Close.</strong> "Precision, respect, refusal: 87.7% verse accuracy, 96.7% refusal rate, 6.41 s average latency. Thank you, questions welcome."</p>`,
-        };
-        function renderNotes() {
-          notesBody.innerHTML =
-            SPEAKER[idx + 1] || '<p class="muted">No notes.</p>';
-        }
-        function toggleNotes() {
-          notesEl.classList.toggle("open");
-        }
-        document
-          .getElementById("btn-notes")
-          .addEventListener("click", toggleNotes);
-        document
-          .getElementById("notesClose")
-          .addEventListener("click", toggleNotes);
-
-        /* ---------- HELP ---------- */
-        const help = document.getElementById("helpOverlay");
-        function toggleHelp() {
-          help.classList.toggle("open");
-        }
-        document
-          .getElementById("btn-help")
-          .addEventListener("click", toggleHelp);
-        document
-          .getElementById("helpClose")
-          .addEventListener("click", toggleHelp);
 
         /* ---------- OVERVIEW ---------- */
         const ov = document.getElementById("overview");
