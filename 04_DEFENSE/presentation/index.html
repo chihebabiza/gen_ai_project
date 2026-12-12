@@ -2123,7 +2123,7 @@
                 </tr>
                 <tr>
                   <td>Total records</td>
-                  <td><strong>6,236 × 3 languages</strong></td>
+                  <td><strong>6,236 aligned (AR · EN · FR)</strong></td>
                 </tr>
               </tbody>
             </table>
@@ -2296,7 +2296,7 @@
                 Refuse respectfully
               </text>
               <text class="pl-tag" x="765" y="117" text-anchor="middle">
-                fatwa / interpretation
+                fatwa / tafsir
               </text>
               <path class="pl-edge" style="--dash: 22" d="M450,51 L450,66" />
               <path
@@ -2626,7 +2626,8 @@
           <canvas id="chartArabic"></canvas>
         </div>
         <p class="muted small center" style="margin-top: 8px">
-          12 Arabic topics ·
+          Retrieval ablation on 12 Arabic queries (separate from the 50-question
+          benchmark) ·
           <span class="mono">evaluate_arabic_methods.py</span> ·
           <span class="mono">arabic_retrieval_comparison.json</span>
         </p>
@@ -2636,7 +2637,7 @@
       <section class="slide" data-slide="10">
         <div class="slide-header">
           <span class="kicker">Results · End-to-end</span>
-          <h2>51-question trilingual benchmark</h2>
+          <h2>50-question trilingual benchmark (150 test cases)</h2>
         </div>
         <div class="ring-grid" data-frag>
           <div class="ring-cell">
@@ -2655,10 +2656,10 @@
                   cx="50"
                   cy="50"
                   r="45"
-                  style="--pct: 0.694"
+                  style="--pct: 0.658"
                 />
               </svg>
-              <div class="ring-center">69%</div>
+              <div class="ring-center">65.8%</div>
             </div>
             <div class="ring-label">Hit@5</div>
           </div>
@@ -2672,10 +2673,10 @@
                   cx="50"
                   cy="50"
                   r="45"
-                  style="--pct: 0.667"
+                  style="--pct: 0.877"
                 />
               </svg>
-              <div class="ring-center">67%</div>
+              <div class="ring-center">87.7%</div>
             </div>
             <div class="ring-label">Verse Accuracy</div>
           </div>
@@ -2689,10 +2690,10 @@
                   cx="50"
                   cy="50"
                   r="45"
-                  style="--pct: 0.419"
+                  style="--pct: 1"
                 />
               </svg>
-              <div class="ring-center">42%</div>
+              <div class="ring-center">100%</div>
             </div>
             <div class="ring-label">Citation Precision</div>
           </div>
@@ -2712,43 +2713,43 @@
             <tbody>
               <tr>
                 <td><span class="chip chip-ar">AR</span></td>
-                <td>0.833</td>
-                <td>0.750</td>
-                <td>0.525</td>
-                <td>5/5</td>
-                <td>4.54 s</td>
+                <td>55.00%</td>
+                <td>95.83%</td>
+                <td>100%</td>
+                <td>9/10</td>
+                <td>6.75 s</td>
               </tr>
               <tr>
                 <td><span class="chip chip-en">EN</span></td>
-                <td>0.583</td>
-                <td>0.583</td>
-                <td>0.463</td>
-                <td>5/5</td>
-                <td>3.45 s</td>
+                <td>72.50%</td>
+                <td>83.65%</td>
+                <td>100%</td>
+                <td>10/10</td>
+                <td>6.14 s</td>
               </tr>
               <tr>
                 <td><span class="chip chip-fr">FR</span></td>
-                <td>0.667</td>
-                <td>0.667</td>
-                <td>0.292</td>
-                <td>5/5</td>
-                <td>4.04 s</td>
+                <td>70.00%</td>
+                <td>83.75%</td>
+                <td>100%</td>
+                <td>10/10</td>
+                <td>6.34 s</td>
               </tr>
               <tr class="row-total">
                 <td><strong>All</strong></td>
-                <td><strong>0.694</strong></td>
-                <td><strong>0.667</strong></td>
-                <td><strong>0.419</strong></td>
-                <td><strong>15/15</strong></td>
-                <td><strong>4.01 s</strong></td>
+                <td><strong>65.83%</strong></td>
+                <td><strong>87.74%</strong></td>
+                <td><strong>100%</strong></td>
+                <td><strong>29/30</strong></td>
+                <td><strong>6.41 s</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="callout callout-sm" data-frag>
-          <strong>100 % refusal accuracy</strong> ·
-          <strong>1/36 false refusal</strong> · average latency
-          <strong>4.01 s</strong>
+          <strong>96.67 % refusal rate</strong> (29/30) ·
+          <strong>100 % citation precision</strong> · average latency
+          <strong>6.41 s</strong>
         </div>
       </section>
 
@@ -2788,8 +2789,7 @@
             translation
           </div>
           <div class="feature" data-frag>
-            <span class="mono">refusal_type</span> — fatwa · interpretation ·
-            not_found
+            <span class="mono">status</span> — answered · refused · error
           </div>
         </div>
       </section>
@@ -2837,8 +2837,8 @@
             <div class="war-body">
               <h4>Double-gate false refusals</h4>
               <p>
-                18/36 refusals &amp; 11.1 s → single-pass selector →
-                <strong>1/36 &amp; 4.0 s</strong>.
+                Earlier development set: 18/36 false refusals &amp; 11.1 s →
+                single-pass selector → <strong>1/36 &amp; 4.0 s</strong>.
               </p>
             </div>
           </div>
@@ -2848,7 +2848,7 @@
               <h4>Offline HuggingFace timeouts</h4>
               <p>
                 Socket check + <span class="mono">HF_HUB_OFFLINE=1</span> →
-                startup from 25 s → &lt;1 s.
+                avoids about 25 s of retries at startup.
               </p>
             </div>
           </div>
@@ -2876,16 +2876,15 @@
               <li>
                 <strong>Translation vocabulary gap</strong
                 ><span class="muted small"
-                  >Ahmed Ali's "fortitude" for patience vs. modern synonyms →
-                  EN/FR Hit@5 below AR.</span
+                  >Synonym differences between queries and the EN/FR
+                  translations may cause misses.</span
                 >
               </li>
               <li>
-                <strong>3B model over-cites</strong
+                <strong>One missed refusal</strong
                 ><span class="muted small"
-                  >Selects all 5 retrieved verses rather than filtering →
-                  citation precision 0.419 while verse accuracy stays
-                  0.667.</span
+                  >29 of 30 refusal cases were refused; the single failure was
+                  in Arabic.</span
                 >
               </li>
             </ul>
@@ -2908,7 +2907,8 @@
               <li>
                 <strong>CPU-only inference</strong
                 ><span class="muted small"
-                  >4.01 s average latency; GPU would bring it below 1 s.</span
+                  >6.41 s average latency; GPU acceleration targets below 1
+                  s.</span
                 >
               </li>
             </ul>
@@ -2916,8 +2916,8 @@
         </div>
         <div class="callout callout-sm" data-frag>
           <strong>Perspectives:</strong> Hadith ingestion · multi-translation ·
-          larger local LLM (Qwen2.5 7B) · GPU acceleration · expert human
-          evaluation (1–5).
+          cross-lingual query expansion · larger local LLM (Qwen2.5 7B) · GPU
+          acceleration · expert human evaluation (1–5).
         </div>
       </section>
 
@@ -2957,9 +2957,9 @@
             <span class="mono">[surah:ayah]</span> behind every answer.
           </p>
           <div class="end-kpis">
-            <div><strong>0.833</strong><span>Arabic Hit@5</span></div>
-            <div><strong>100%</strong><span>Refusal accuracy</span></div>
-            <div><strong>4.01 s</strong><span>Avg latency</span></div>
+            <div><strong>87.7%</strong><span>Verse accuracy</span></div>
+            <div><strong>96.7%</strong><span>Refusal rate</span></div>
+            <div><strong>6.41 s</strong><span>Avg latency</span></div>
           </div>
           <div class="title-divider"><span></span></div>
           <div class="thanks">Thank you</div>
@@ -2989,8 +2989,8 @@
             <summary>Why no Hadith?</summary>
             <p>
               Scope decision: 6,236 verified Quran verses first, with exact
-              citation and 100 % refusal on the Quran corpus. Hadith ingestion
-              (Bukhari + Muslim, narrator + grade) is explicit future work.
+              citation first. Hadith ingestion (Bukhari + Muslim, narrator +
+              grade) is explicit future work.
             </p>
           </details>
           <details>
@@ -3019,11 +3019,13 @@
             </p>
           </details>
           <details>
-            <summary>Why is citation precision only 0.419?</summary>
+            <summary>
+              Why is Arabic Hit@5 0.83 in one result and 55% in another?
+            </summary>
             <p>
-              The 3B selector sometimes keeps all 5 retrieved verses instead of
-              filtering. Verse accuracy (0.667) stays high. Larger LLMs should
-              improve filtering.
+              They are different evaluations. 0.83 comes from the retrieval
+              ablation on 12 Arabic queries; 55% comes from the end-to-end
+              50-question benchmark.
             </p>
           </details>
         </div>
@@ -3325,11 +3327,11 @@
           7: `<p><span class="time">1:30</span><strong>Solution.</strong> "Fused three complementary signals via RRF: dense 0.25, normalized sparse 0.35, light-stemmed BM25 0.40. BM25 weight is highest because exact lexical overlap matters most in classical Arabic. EN/FR use the same idea with dense+BM25 after stripping boilerplate."</p>`,
           8: `<p><span class="time">1:30</span><strong>Safety.</strong> "Three guardrails: A — refuse fatwa/tafsir before retrieval. B — single-pass selector: 3B model outputs only references. C — verbatim hydration: Python fills Arabic from Tanzil. The example shows what the model once produced vs. what we now return for 17:23."</p>`,
           9: `<p><span class="time">2:00</span><strong>Headline.</strong> "Hit@5 jumped 0.42 → 0.83 — almost doubled. MRR@5 0.165 → 0.767 — 4.6×. Hit@10 reaches 0.92. Strongest evidence that the 3-way RRF design was necessary."</p>`,
-          10: `<p><span class="time">2:00</span><strong>End-to-end.</strong> "On the 51-question benchmark — 17 per language — overall Hit@5 0.694, verse accuracy 0.667, citation precision 0.419, refusal 100% — 15/15 — only 1 false refusal in 36. Average latency 4 s on CPU."</p>`,
-          11: `<p><span class="time">1:00</span><strong>Demo.</strong> "FastAPI backend + web interface. POST /ask returns status, refusal type, and a citations array — each citation carries the verified ref, Arabic, and EN/FR translation."</p>`,
-          12: `<p><span class="time">1:30</span><strong>War stories.</strong> Five problems, five fixes. Highlight #4: double-gate caused 18/36 false refusals at 11 s; single-pass selector cut it to 1/36 at 4 s. Biggest engineering win."</p>`,
-          13: `<p><span class="time">1:00</span><strong>Analysis.</strong> "Remaining misses: partial ground truth, translation vocabulary gaps, and the 3B model over-citing. Limitations: Quran-only, single translation, CPU-only."</p>`,
-          14: `<p><span class="time">0:30</span><strong>Close.</strong> "Precision, respect, refusal — 0.833 Arabic Hit@5, 100% refusal accuracy, 4 s average latency. Thank you — questions welcome."</p>`,
+          10: `<p><span class="time">2:00</span><strong>End-to-end.</strong> "On the 50-question benchmark, each in three languages, 150 cases in total: Hit@5 is 65.83%, verse accuracy 87.74%, citation precision 100%, and we correctly refused 29 of 30 refusal cases. Average latency is 6.41 seconds on CPU."</p>`,
+          11: `<p><span class="time">1:00</span><strong>Demo.</strong> "FastAPI backend and web interface. POST /ask returns a status, a refusal type, a citations array with the verified verses, and the retrieved references."</p>`,
+          12: `<p><span class="time">1:30</span><strong>War stories.</strong> Five problems, five fixes. Highlight #4: on an earlier development set, the double gate caused 18/36 false refusals at 11 s; the single-pass selector cut this to 1/36 at 4 s.</p>`,
+          13: `<p><span class="time">1:00</span><strong>Analysis.</strong> "Possible causes of misses are incomplete ground truth and translation vocabulary gaps. One Arabic refusal case failed. Limitations: Quran-only, a single translation per language, and CPU-only inference."</p>`,
+          14: `<p><span class="time">0:30</span><strong>Close.</strong> "Precision, respect, refusal: 87.7% verse accuracy, 96.7% refusal rate, 6.41 s average latency. Thank you, questions welcome."</p>`,
         };
         function renderNotes() {
           notesBody.innerHTML =
