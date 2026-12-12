@@ -1,0 +1,86 @@
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ==========================================
+# IDEs and editors
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# ChromaDB and generated datasets
+# ==========================================
+05_DATASETS/chroma_db/
+05_DATASETS/**/chroma_db/
+
+# ==========================================
+# Downloaded embedding models
+# ==========================================
+05_DATASETS/bge_m3/
+05_DATASETS/**/bge_m3/
+
+# ==========================================
+# Model and cache files
+# ==========================================
+.cache/
+.huggingface/
+*.safetensors
+*.bin
+*.onnx
+
+# ==========================================
+# Logs and temporary files
+# ==========================================
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# ==========================================
+# Generated presentations
+# ==========================================
+cluade.html
+deepseek.html
+gemini.html
+gpt.html
+Quran_RAG_Second_Checkpoint_Presentation.html
+
+# ==========================================
+# Operating system files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
