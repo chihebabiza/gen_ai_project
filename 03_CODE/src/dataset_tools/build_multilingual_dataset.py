@@ -1,4 +1,6 @@
 
+"""Build the aligned Arabic, English, and French Quran JSON dataset from XML."""
+
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -20,9 +22,18 @@ output_path = data_dir / "quran_multilingual.json"
 
 
 def load_translation(file_path):
-    """
-    Read a Tanzil XML file and return verses
-    indexed by (surah_id, ayah_id).
+    """Parse a Tanzil translation XML file into a verse-reference mapping.
+
+    Args:
+        file_path: Path to the translation XML file.
+
+    Returns:
+        A dictionary keyed by ``(surah_id, ayah_id)`` with verse text values.
+
+    Raises:
+        ValueError: If the XML contains a duplicate verse reference.
+        OSError: If the input file cannot be read.
+        xml.etree.ElementTree.ParseError: If the XML is malformed.
     """
 
     content = file_path.read_text(encoding="utf-8")

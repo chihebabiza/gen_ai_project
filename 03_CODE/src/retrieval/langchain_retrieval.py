@@ -1,3 +1,5 @@
+"""Route multilingual Quran searches to the appropriate hybrid retriever."""
+
 from pathlib import Path
 
 from langchain_chroma import Chroma
@@ -34,7 +36,7 @@ _arabic_retriever = None
 
 
 def get_arabic_retriever() -> ArabicHybridRetriever:
-    """Lazy-initialize the 3-way Arabic hybrid retriever sharing the cached BGE-M3 model."""
+    """Return the shared Arabic hybrid retriever, creating it on first use."""
     global _arabic_retriever
     if _arabic_retriever is None:
         _arabic_retriever = ArabicHybridRetriever()
@@ -43,7 +45,19 @@ def get_arabic_retriever() -> ArabicHybridRetriever:
 
 
 def retrieve_verses(question: str, language: str = "english", top_k: int = 5) -> list[dict]:
-    """Retrieve top-k Quran verses for Arabic (3-way hybrid) or English/French (Chroma dense + BM25 RRF)."""
+    """Retrieve the highest-ranked Quran verses for a supported language.
+
+    Arabic uses dense, sparse, and BM25 rankings fused with RRF. English and
+    French use dense ChromaDB search and BM25 rankings fused with RRF.
+
+    Args:
+        question: Query text in the selected language.
+        language: Canonical language name.
+        top_k: Number of verse records to return.
+
+    Raises:
+        ValueError: If ``top_k`` is not positive or the language is unsupported.
+    """
     if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
         raise ValueError("top_k must be a positive integer.")
     if language not in SUPPORTED_LANGUAGES:

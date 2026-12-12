@@ -1,4 +1,6 @@
 
+"""Generate and save BGE-M3 sparse lexical vectors for Arabic Quran verses."""
+
 import json
 import numpy as np
 from pathlib import Path

@@ -1,3 +1,5 @@
+"""Load Quran verse records and their Arabic and Latin Surah names."""
+
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -37,7 +39,11 @@ SURAH_LATIN_NAMES = {
 
 @lru_cache(maxsize=1)
 def load_surah_names() -> dict:
-    """Return {surah_id: {'ar': ..., 'lat': ...}} for all 114 Surahs."""
+    """Return Arabic and Latin names for all 114 Surahs.
+
+    Arabic names are read from the bundled simple-script XML when available;
+    Latin names come from :data:`SURAH_LATIN_NAMES`. The result is cached.
+    """
     ar_names = {}
     if QURAN_SIMPLE_XML.exists():
         content = QURAN_SIMPLE_XML.read_text(encoding="utf-8")
@@ -58,7 +64,14 @@ def load_surah_names() -> dict:
 
 @lru_cache(maxsize=1)
 def load_quran_corpus():
-    """Return (verses_list, ref_to_verse_dict) loaded from quran_multilingual.json."""
+    """Load the multilingual corpus and index its verses by reference.
+
+    Each verse record is augmented with Arabic and Latin Surah names.
+
+    Returns:
+        A pair containing the verse list and a mapping from ``surah:ayah``
+        references to the corresponding verse records. The result is cached.
+    """
     with open(DATASET_PATH, "r", encoding="utf-8") as file:
         dataset = json.load(file)
 

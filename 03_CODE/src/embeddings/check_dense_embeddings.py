@@ -1,4 +1,6 @@
 
+"""Check dense embedding alignment, vector norms, and selected verse indices."""
+
 import json
 import numpy as np
 from pathlib import Path

@@ -49,6 +49,15 @@ The system retrieves the top-5 most relevant verses, answers **only** from the r
         └── evaluate_rag_e2e.py             # End-to-end RAG evaluation (Hit@5, Accuracy, Refusal Rate)
 ```
 
+## Code Documentation
+
+The production Python modules under `src/` include a docstring for each
+function, method, and class. These docstrings describe the component's purpose,
+inputs, outputs, and important behavior where relevant. This coverage includes
+the API, dataset tools, embeddings, database builder, RAG pipeline, and
+retrieval modules. Test files, diagnostics, and one-off evaluation scripts are
+outside this documentation pass.
+
 ---
 
 ## Dependencies

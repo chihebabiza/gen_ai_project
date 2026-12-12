@@ -1,4 +1,6 @@
 
+"""Build persistent, language-specific ChromaDB collections from Quran data."""
+
 import json
 import numpy as np
 import chromadb

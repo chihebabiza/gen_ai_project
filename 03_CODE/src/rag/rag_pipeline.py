@@ -1,3 +1,5 @@
+"""Generate citation-grounded Quran answers from retrieved verse passages."""
+
 import re
 import time
 import unicodedata
@@ -63,6 +65,13 @@ print("Qwen2.5 3B initialized successfully.")
 # ==========================================
 
 def normalize_language(language: str) -> str:
+    """Convert a supported language code or name to its canonical name.
+
+    An empty or missing value defaults to English.
+
+    Raises:
+        ValueError: If the value is not Arabic, English, or French.
+    """
     if language is None or language == "":
         key = "english"
     elif isinstance(language, str):
@@ -81,12 +90,17 @@ def normalize_language(language: str) -> str:
 
 
 def _strip_arabic_diacritics(text: str) -> str:
+    """Remove Arabic combining marks while preserving normalized text."""
     t = unicodedata.normalize("NFD", text)
     t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
     return unicodedata.normalize("NFC", t)
 
 
 def build_context(verses: list[dict], language: str = "english") -> str:
+    """Format retrieved verses as labeled context for the answer model.
+
+    Arabic text has its diacritics removed before it is sent to the model.
+    """
     context_parts = []
     for verse in verses:
         reference = f"{verse['surah_id']}:{verse['ayah_id']}"
@@ -98,6 +112,7 @@ def build_context(verses: list[dict], language: str = "english") -> str:
 
 
 def extract_references(text: str) -> list[str]:
+    """Extract unique, in-range ``surah:ayah`` references from model text."""
     if not isinstance(text, str) or not text:
         return []
 
@@ -126,6 +141,17 @@ def extract_references(text: str) -> list[str]:
 
 
 def validate_references(answer: str, verses: list[dict], require_citation: bool = True) -> bool:
+    """Check that every answer reference belongs to the retrieved verse set.
+
+    Args:
+        answer: Text produced by the answer model.
+        verses: Retrieved verse records that define the allowed references.
+        require_citation: Whether the answer must include at least one reference.
+
+    Returns:
+        ``True`` only when the citation requirement is satisfied and all
+        extracted references are in the retrieved set.
+    """
     allowed_references = {
         f"{verse['surah_id']}:{verse['ayah_id']}"
         for verse in verses
@@ -148,12 +174,14 @@ def validate_references(answer: str, verses: list[dict], require_citation: bool 
 # ==========================================
 
 def generate_answer(question: str, context: str) -> str:
+    """Ask the local answer model to answer using only the supplied context."""
     prompt = ANSWER_PROMPT.format(verses=context, question=question)
     response = answer_llm.invoke(prompt)
     return response.content.strip()
 
 
 def format_cited_verses(verses: list[dict]) -> str:
+    """Render cited verse records as ``[surah:ayah] text`` lines."""
     return "\n".join(
         f"[{verse['surah_id']}:{verse['ayah_id']}] {verse['text']}"
         for verse in verses
@@ -164,6 +192,7 @@ def format_cited_verses(verses: list[dict]) -> str:
 # ==========================================
 
 def _format_citation(verse: dict) -> dict:
+    """Convert an internal verse record to the citation object returned by the API."""
     ref = f"{verse['surah_id']}:{verse['ayah_id']}"
     surah_ar = verse.get("surah_name_ar", f"سورة {verse['surah_id']}")
     surah_lat = verse.get("surah_name_lat", f"Surah {verse['surah_id']}")
@@ -188,7 +217,21 @@ def _format_citation(verse: dict) -> dict:
 
 
 def answer_question_structured(question: str, language: str = "english", top_k: int = 5) -> dict:
-    """Run full respectful RAG pipeline and return structured JSON-ready response."""
+    """Run retrieval, answer generation, citation validation, and formatting.
+
+    Invalid or unsupported questions are returned as refusals. Retrieval and
+    generation failures are returned with ``status="error"``; successful
+    answers contain citations hydrated from retrieved Quran records.
+
+    Args:
+        question: User's question, limited to 2,000 characters.
+        language: Supported language code or canonical language name.
+        top_k: Maximum number of verses to retrieve.
+
+    Returns:
+        A JSON-ready mapping with status, answer, latency, citations, and
+        retrieved references.
+    """
     t0 = time.perf_counter()
     lang = normalize_language(language)
 

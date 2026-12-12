@@ -1,3 +1,5 @@
+"""Implement Arabic Quran retrieval using dense, sparse, and BM25 ranking."""
+
 import math
 import re
 import unicodedata
@@ -81,7 +83,11 @@ def clean_arabic_query(text: str) -> str:
 
 
 class ArabicHybridRetriever:
-    """3-way Arabic Quran retriever combining BGE-M3 Dense, Normalized Sparse, and Light-Stemmed BM25 via RRF."""
+    """Fuse three Arabic Quran retrieval signals using reciprocal rank fusion.
+
+    The retriever combines dense BGE-M3 vectors, normalized sparse lexical
+    vectors, and a light-stemmed BM25 index.
+    """
 
     def __init__(
         self,
@@ -91,6 +97,15 @@ class ArabicHybridRetriever:
         rrf_k: int = 60,
         candidate_k: int = 1000,
     ):
+        """Load retrieval artifacts and build the in-memory BM25 index.
+
+        Args:
+            dense_weight: RRF weight for dense ranking.
+            sparse_weight: RRF weight for sparse ranking.
+            bm25_weight: RRF weight for BM25 ranking.
+            rrf_k: Reciprocal-rank fusion smoothing constant.
+            candidate_k: Maximum candidates retained from each ranking.
+        """
         self.dense_weight = dense_weight
         self.sparse_weight = sparse_weight
         self.bm25_weight = bm25_weight
@@ -124,6 +139,7 @@ class ArabicHybridRetriever:
         self._build_bm25_index()
 
     def _build_bm25_index(self, k1: float = 1.5, b: float = 0.75):
+        """Build postings, document lengths, and IDF values for Quran verses."""
         self.bm25_k1 = k1
         self.bm25_b = b
         postings = defaultdict(list)
@@ -144,6 +160,7 @@ class ArabicHybridRetriever:
         }
 
     def _bm25_scores(self, query: str) -> np.ndarray:
+        """Score every indexed verse against a normalized Arabic query."""
         qtoks = tokenize_arabic_bm25(query, filter_stopwords=True)
         if not qtoks:
             qtoks = tokenize_arabic_bm25(query, filter_stopwords=False)
@@ -161,6 +178,11 @@ class ArabicHybridRetriever:
         return scores
 
     def retrieve(self, question: str, top_k: int = 5) -> list[dict]:
+        """Return the top verses after fusing dense, sparse, and BM25 rankings.
+
+        Each result includes verse references, Arabic and translated text, and
+        normalized relevance and distance scores.
+        """
         cleaned_query = clean_arabic_query(question)
 
         # Encode cleaned Arabic query once for both dense and sparse heads

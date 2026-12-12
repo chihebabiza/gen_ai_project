@@ -1,4 +1,6 @@
 
+"""Generate normalized Arabic sparse lexical vectors for the Quran corpus."""
+
 import json
 import re
 import unicodedata
@@ -26,6 +28,7 @@ output_path = (
 # --------------------------------------------------
 
 def normalize_arabic(text):
+    """Normalize Arabic script for matching by removing diacritics and variants."""
 
     # Unicode normalization
     text = unicodedata.normalize("NFD", text)

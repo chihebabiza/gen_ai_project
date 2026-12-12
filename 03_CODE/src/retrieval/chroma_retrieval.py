@@ -1,4 +1,6 @@
 
+"""Retrieve Quran verses from language-specific dense ChromaDB collections."""
+
 import chromadb
 from FlagEmbedding import BGEM3FlagModel
 from pathlib import Path
@@ -42,6 +44,19 @@ print("Connected to ChromaDB.")
 # ==========================================
 
 def retrieve_verses(question, language="english", top_k=5):
+    """Embed a question and return the nearest verses for one language.
+
+    Args:
+        question: Query text in the selected language.
+        language: One of ``arabic``, ``english``, or ``french``.
+        top_k: Maximum number of verses to return.
+
+    Returns:
+        Verse records containing reference, text, and cosine distance.
+
+    Raises:
+        ValueError: If ``language`` is not supported.
+    """
 
     valid_languages = ["arabic", "english", "french"]
 

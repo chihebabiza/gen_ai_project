@@ -1,4 +1,6 @@
 
+"""Generate dense BGE-M3 vectors for each language in the Quran corpus."""
+
 import json
 import numpy as np
 from pathlib import Path

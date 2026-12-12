@@ -1,4 +1,6 @@
 
+"""Provide a command-line dense semantic search over Quran verse embeddings."""
+
 import json
 import numpy as np
 from pathlib import Path
@@ -66,6 +68,16 @@ print("Model loaded!")
 # --------------------------------------------------
 
 def semantic_search(question, language, top_k=5):
+    """Return the top matching verse indices and cosine similarity scores.
+
+    Args:
+        question: Query text to encode with BGE-M3.
+        language: Corpus language key used to select verse embeddings.
+        top_k: Maximum number of ranked results to return.
+
+    Returns:
+        A list of ``(dataset_index, similarity)`` pairs in descending order.
+    """
 
     # Convert question into embedding
     output = model.encode(

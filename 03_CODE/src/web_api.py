@@ -1,4 +1,6 @@
 
+"""Serve the Quran question-answering API and its browser interface."""
+
 import csv
 import json
 from pathlib import Path
@@ -38,6 +40,8 @@ app.add_middleware(
 
 
 class AskRequest(BaseModel):
+    """Validate question, language, and retrieval settings for ``/ask``."""
+
     question: str = Field(min_length=1, max_length=2000)
     lang: str = "en"
     source: str = Field(default="quran", pattern="^quran$")
@@ -46,6 +50,7 @@ class AskRequest(BaseModel):
     @field_validator("lang")
     @classmethod
     def validate_language(cls, value: str) -> str:
+        """Restrict requests to the three languages supported by the corpus."""
         if value not in {"en", "ar", "fr"}:
             raise ValueError("Language must be en, ar, or fr.")
         return value
@@ -53,6 +58,7 @@ class AskRequest(BaseModel):
     @field_validator("question")
     @classmethod
     def question_must_not_be_blank(cls, value: str) -> str:
+        """Reject questions containing only whitespace."""
         if not value.strip():
             raise ValueError("Question cannot be empty or whitespace.")
         return value
@@ -60,6 +66,7 @@ class AskRequest(BaseModel):
 
 @app.get("/")
 def serve_ui():
+    """Return the static web interface or a 404 if it is missing."""
     if not INDEX_HTML.exists():
         raise HTTPException(
             status_code=404,
@@ -70,6 +77,7 @@ def serve_ui():
 
 @app.get("/api/health")
 def health():
+    """Report corpus availability, verse count, and supported languages."""
     try:
         dataset, _ = load_quran_corpus()
     except Exception:
@@ -88,6 +96,7 @@ def health():
 
 @app.post("/ask")
 def ask(req: AskRequest):
+    """Run the RAG pipeline for a validated question and return its result."""
     try:
         result = answer_question_structured(
             question=req.question,
@@ -105,7 +114,7 @@ def ask(req: AskRequest):
 
 @app.get("/api/evaluation-results")
 def get_evaluation_results():
-
+    """Load saved evaluation records and calculate summary metrics."""
     if (
         not EVALUATION_DETAILS_PATH.exists()
         or not EVALUATION_METRICS_PATH.exists()
@@ -149,6 +158,7 @@ def get_evaluation_results():
         )
 
     def average_percentage(field: str) -> float | None:
+        """Average numeric values in a language-metric column."""
         values = []
 
         for row in language_metrics:

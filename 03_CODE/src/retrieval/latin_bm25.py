@@ -1,3 +1,5 @@
+"""Provide boilerplate-aware BM25 ranking for English and French Quran text."""
+
 import math
 import re
 from collections import Counter, defaultdict
@@ -41,6 +43,7 @@ def clean_latin_query(text: str, language: str) -> str:
 
 
 def _stem_latin(word: str) -> str:
+    """Remove one supported English or French suffix when a stem remains."""
     for suf in ("ements", "ement", "ations", "ation", "ments", "ment", "ences", "ence", "ances", "ance", "ies", "ing", "ed", "es", "s"):
         if word.endswith(suf) and len(word) - len(suf) >= 4:
             return word[: -len(suf)]
@@ -48,6 +51,7 @@ def _stem_latin(word: str) -> str:
 
 
 def _tokenize_latin_bm25(text: str, language: str, filter_stops: bool = False) -> list[str]:
+    """Tokenize and lightly stem Latin-script text for BM25 indexing or search."""
     stops = STOPWORDS_EN if language == "english" else STOPWORDS_FR
     raw = re.findall(r"[a-zA-ZÀ-ÿ0-9]+", text.lower())
     out = []
@@ -61,9 +65,16 @@ def _tokenize_latin_bm25(text: str, language: str, filter_stops: bool = False) -
 
 
 class LatinBM25Index:
-    """Fast inverted-index BM25 over English or French Quran translations."""
+    """Build and query an inverted BM25 index over one Quran translation."""
 
     def __init__(self, language: str, k1: float = 1.5, b: float = 0.75):
+        """Index all corpus verses for the selected language.
+
+        Args:
+            language: Dataset field to index, normally ``english`` or ``french``.
+            k1: BM25 term-frequency saturation parameter.
+            b: BM25 document-length normalization parameter.
+        """
         self.language = language
         self.k1 = k1
         self.b = b
@@ -88,6 +99,11 @@ class LatinBM25Index:
         }
 
     def rank(self, query: str, top_n: int = 200) -> list[int]:
+        """Return verse dataset indices ranked by BM25 score.
+
+        Stopwords are removed when possible; if that leaves no query tokens,
+        the query is tokenized again without stopword filtering.
+        """
         qtoks = _tokenize_latin_bm25(query, self.language, filter_stops=True)
         if not qtoks:
             qtoks = _tokenize_latin_bm25(query, self.language, filter_stops=False)
