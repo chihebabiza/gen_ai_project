@@ -10,9 +10,9 @@ The system retrieves the top-5 most relevant verses, answers **only** from the r
 
 | Name | Role |
 | :--- | :--- |
-| *Member 1* | *Dataset, Embeddings & Retrieval* |
-| *Member 2* | *RAG Pipeline, Guardrails & Evaluation* |
-| *Member 3* | *Web Interface (FastAPI) & Documentation* |
+| *Boudjatit Hichem* | *Dataset, Embeddings & Retrieval* |
+| *Chiheb Abiza* | *RAG Pipeline, Guardrails & Evaluation* |
+| *Zerari Aissa Yakoub* | *Web Interface (FastAPI) & Documentation* |
 
 > *Update the table above with your actual group member names.*
 
