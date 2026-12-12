@@ -1,451 +1,1302 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multilingual Quran QA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#f6f3ec; --surface:#fffdf8; --surface-2:#f0ebdf; --border:#e2dacb;
-  --text:#1f2a26; --muted:#5f6b66; --primary:#0f5a4a; --primary-2:#13735f;
-  --primary-soft:#e2efe9; --gold:#b48a3c; --gold-soft:#f5ecd9;
-  --danger:#9a3b2e; --danger-soft:#f7e6e2; --ok:#1d7a4f; --ok-soft:#e1f2e8;
-  --warn:#8a6414; --warn-soft:#fbf0d6;
-  --shadow:0 1px 2px rgba(31,42,38,.05),0 6px 20px rgba(31,42,38,.06);
-  --radius:14px;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#101614; --surface:#17201d; --surface-2:#1e2925; --border:#2b3833;
-    --text:#e8ece9; --muted:#9aa8a2; --primary:#4fb89c; --primary-2:#6fcfb4;
-    --primary-soft:#173a31; --gold:#d6b06a; --gold-soft:#2e2718;
-    --danger:#e5846f; --danger-soft:#3a1f1a; --ok:#6fd19e; --ok-soft:#173326;
-    --warn:#e6c06b; --warn-soft:#352b14;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#101614; --surface:#17201d; --surface-2:#1e2925; --border:#2b3833;
-  --text:#e8ece9; --muted:#9aa8a2; --primary:#4fb89c; --primary-2:#6fcfb4;
-  --primary-soft:#173a31; --gold:#d6b06a; --gold-soft:#2e2718;
-  --danger:#e5846f; --danger-soft:#3a1f1a; --ok:#6fd19e; --ok-soft:#173326;
-  --warn:#e6c06b; --warn-soft:#352b14;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.55}
-html[lang="ar"] body{font-family:"Noto Kufi Arabic",Inter,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
-button{font:inherit;cursor:pointer}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multilingual Quran QA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf8;
+        --surface-2: #f0ebdf;
+        --border: #e2dacb;
+        --text: #1f2a26;
+        --muted: #5f6b66;
+        --primary: #0f5a4a;
+        --primary-2: #13735f;
+        --primary-soft: #e2efe9;
+        --gold: #b48a3c;
+        --gold-soft: #f5ecd9;
+        --danger: #9a3b2e;
+        --danger-soft: #f7e6e2;
+        --ok: #1d7a4f;
+        --ok-soft: #e1f2e8;
+        --warn: #8a6414;
+        --warn-soft: #fbf0d6;
+        --shadow:
+          0 1px 2px rgba(31, 42, 38, 0.05), 0 6px 20px rgba(31, 42, 38, 0.06);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #101614;
+          --surface: #17201d;
+          --surface-2: #1e2925;
+          --border: #2b3833;
+          --text: #e8ece9;
+          --muted: #9aa8a2;
+          --primary: #4fb89c;
+          --primary-2: #6fcfb4;
+          --primary-soft: #173a31;
+          --gold: #d6b06a;
+          --gold-soft: #2e2718;
+          --danger: #e5846f;
+          --danger-soft: #3a1f1a;
+          --ok: #6fd19e;
+          --ok-soft: #173326;
+          --warn: #e6c06b;
+          --warn-soft: #352b14;
+          --shadow:
+            0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #101614;
+        --surface: #17201d;
+        --surface-2: #1e2925;
+        --border: #2b3833;
+        --text: #e8ece9;
+        --muted: #9aa8a2;
+        --primary: #4fb89c;
+        --primary-2: #6fcfb4;
+        --primary-soft: #173a31;
+        --gold: #d6b06a;
+        --gold-soft: #2e2718;
+        --danger: #e5846f;
+        --danger-soft: #3a1f1a;
+        --ok: #6fd19e;
+        --ok-soft: #173326;
+        --warn: #e6c06b;
+        --warn-soft: #352b14;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      html[lang="ar"] body {
+        font-family: "Noto Kufi Arabic", Inter, sans-serif;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
 
-/* header */
-header{background:var(--surface);border-bottom:1px solid var(--border)}
-.head{display:flex;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
-.mark{width:42px;height:42px;flex:none;color:var(--primary)}
-.titles{flex:1;min-width:200px}
-.titles h1{margin:0;font-size:20px;letter-spacing:-.01em}
-.titles p{margin:2px 0 0;color:var(--muted);font-size:13px}
-.controls{display:flex;align-items:center;gap:8px}
-.theme-btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
-.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:7px;font-weight:600;font-size:13px}
-.seg button.on{background:var(--surface);color:var(--primary);box-shadow:var(--shadow)}
-.tabs{display:flex;gap:4px;overflow-x:auto}
-.tabs button{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-bottom:2px solid transparent;font-weight:600;white-space:nowrap}
-.tabs button.on{color:var(--primary);border-bottom-color:var(--primary)}
+      /* header */
+      header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 0;
+        flex-wrap: wrap;
+      }
+      .mark {
+        width: 42px;
+        height: 42px;
+        flex: none;
+        color: var(--primary);
+      }
+      .titles {
+        flex: 1;
+        min-width: 200px;
+      }
+      .titles h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+      .titles p {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .theme-btn {
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 7px 11px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .seg button.on {
+        background: var(--surface);
+        color: var(--primary);
+        box-shadow: var(--shadow);
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+      }
+      .tabs button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 10px 14px;
+        border-bottom: 2px solid transparent;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .tabs button.on {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+      }
 
-.mode{margin:16px 0 0;padding:9px 14px;border-radius:10px;font-size:13px;background:var(--gold-soft);color:var(--warn);border:1px solid var(--border)}
-.mode.live{background:var(--ok-soft);color:var(--ok)}
+      .mode {
+        margin: 16px 0 0;
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        background: var(--gold-soft);
+        color: var(--warn);
+        border: 1px solid var(--border);
+      }
+      .mode.live {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
 
-main{padding:20px 0 40px}
-.view{display:none}.view.on{display:block}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
-.card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-html[lang="ar"] .card h2{text-transform:none;letter-spacing:0}
+      main {
+        padding: 20px 0 40px;
+      }
+      .view {
+        display: none;
+      }
+      .view.on {
+        display: block;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      html[lang="ar"] .card h2 {
+        text-transform: none;
+        letter-spacing: 0;
+      }
 
-/* ask box */
-.askbox textarea{width:100%;min-height:86px;resize:vertical;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:12px;font:inherit;font-size:16px}
-.askbox textarea:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:transparent}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.row label{font-size:13px;color:var(--muted)}
-select{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px}
-.btn{border:0;background:var(--primary);color:#fff;padding:10px 20px;border-radius:10px;font-weight:600;margin-inline-start:auto}
-.btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);margin-inline-start:0}
-:root[data-theme="dark"] .btn:not(.secondary){color:#0d1513}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn:not(.secondary){color:#0d1513}}
-.btn:hover{filter:brightness(1.06)}
-.btn:disabled{opacity:.5;cursor:default}
-.chips{display:flex;flex-direction:column;gap:6px;margin-top:4px}
-.chip{display:flex;align-items:center;gap:8px;text-align:start;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:9px 12px;border-radius:10px;font-size:14px}
-.chip:hover{border-color:var(--primary);background:var(--primary-soft)}
-.chip .n{flex:none;width:22px;height:22px;border-radius:6px;background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:700;display:grid;place-items:center}
-.chip .tag{margin-inline-start:auto;font-size:11px;font-weight:600;color:var(--danger);background:var(--danger-soft);padding:2px 7px;border-radius:20px;white-space:nowrap}
+      /* ask box */
+      .askbox textarea {
+        width: 100%;
+        min-height: 86px;
+        resize: vertical;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 12px;
+        font: inherit;
+        font-size: 16px;
+      }
+      .askbox textarea:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: 1px;
+        border-color: transparent;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .row label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      select {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 9px;
+        padding: 8px 10px;
+        font: inherit;
+        font-size: 14px;
+      }
+      .btn {
+        border: 0;
+        background: var(--primary);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-inline-start: auto;
+      }
+      .btn.secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        margin-inline-start: 0;
+      }
+      :root[data-theme="dark"] .btn:not(.secondary) {
+        color: #0d1513;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .btn:not(.secondary) {
+          color: #0d1513;
+        }
+      }
+      .btn:hover {
+        filter: brightness(1.06);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .chips {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-align: start;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .chip:hover {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+      .chip .n {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .chip .tag {
+        margin-inline-start: auto;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--danger);
+        background: var(--danger-soft);
+        padding: 2px 7px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
 
-/* pipeline */
-.pipe{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
-.step{font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);transition:.2s}
-.step.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
-.step.done{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+      /* pipeline */
+      .pipe {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 14px 0 0;
+      }
+      .step {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: var(--surface-2);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        transition: 0.2s;
+      }
+      .step.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border-color: var(--primary);
+      }
+      .step.done {
+        background: var(--ok-soft);
+        color: var(--ok);
+        border-color: transparent;
+      }
 
-/* answer */
-.answer{margin-top:18px}
-.answer .q{font-weight:600;margin-bottom:10px;font-size:16px}
-.answer-body{white-space:pre-line;line-height:1.7}
-.answer ul{margin:8px 0 0;padding-inline-start:18px}
-.answer li{margin:6px 0}
-.ref{display:inline-block;font-weight:700;font-size:12px;color:var(--primary);background:var(--primary-soft);padding:1px 8px;border-radius:6px;cursor:pointer;border:0;margin-inline-end:4px}
-.refusal{display:flex;gap:12px;padding:14px;border-radius:12px;background:var(--danger-soft);color:var(--text);border:1px solid var(--border)}
-.refusal svg{flex:none;color:var(--danger)}
-.refusal b{display:block;margin-bottom:3px;color:var(--danger)}
-.empty{color:var(--muted);text-align:center;padding:40px 10px}
-.empty svg{color:var(--gold);margin-bottom:8px}
-.meta{font-size:12px;color:var(--muted);margin-top:12px}
+      /* answer */
+      .answer {
+        margin-top: 18px;
+      }
+      .answer .q {
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 16px;
+      }
+      .answer-body {
+        white-space: pre-line;
+        line-height: 1.7;
+      }
+      .answer ul {
+        margin: 8px 0 0;
+        padding-inline-start: 18px;
+      }
+      .answer li {
+        margin: 6px 0;
+      }
+      .ref {
+        display: inline-block;
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--primary);
+        background: var(--primary-soft);
+        padding: 1px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 0;
+        margin-inline-end: 4px;
+      }
+      .refusal {
+        display: flex;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--danger-soft);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .refusal svg {
+        flex: none;
+        color: var(--danger);
+      }
+      .refusal b {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--danger);
+      }
+      .empty {
+        color: var(--muted);
+        text-align: center;
+        padding: 40px 10px;
+      }
+      .empty svg {
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+      .meta {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 12px;
+      }
 
-/* text cards */
-.texts{display:flex;flex-direction:column;gap:12px}
-.tcard{border:1px solid var(--border);border-radius:12px;background:var(--bg);overflow:hidden;transition:box-shadow .3s}
-.tcard.flash{box-shadow:0 0 0 3px var(--gold)}
-.thead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--border)}
-.thead .lbl{font-weight:700}
-.thead .src{font-size:12px;color:var(--muted)}
-.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
-.badge.ok{background:var(--ok-soft);color:var(--ok)}
-.badge.warn{background:var(--warn-soft);color:var(--warn)}
-.score{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
-.bar{width:60px;height:5px;background:var(--border);border-radius:5px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold)}
-.tbody{padding:14px}
-.ar{font-family:Amiri,serif;font-size:23px;line-height:1.95;direction:rtl;text-align:right;color:var(--text)}
-.tr{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:14px;color:var(--text)}
-.tr small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
-html[lang="ar"] .tr small{text-transform:none;letter-spacing:0}
+      /* text cards */
+      .texts {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .tcard {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg);
+        overflow: hidden;
+        transition: box-shadow 0.3s;
+      }
+      .tcard.flash {
+        box-shadow: 0 0 0 3px var(--gold);
+      }
+      .thead {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+      }
+      .thead .lbl {
+        font-weight: 700;
+      }
+      .thead .src {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 20px;
+      }
+      .badge.ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .badge.warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .score {
+        margin-inline-start: auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .bar {
+        width: 60px;
+        height: 5px;
+        background: var(--border);
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--gold);
+      }
+      .tbody {
+        padding: 14px;
+      }
+      .ar {
+        font-family: Amiri, serif;
+        font-size: 23px;
+        line-height: 1.95;
+        direction: rtl;
+        text-align: right;
+        color: var(--text);
+      }
+      .tr {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--border);
+        font-size: 14px;
+        color: var(--text);
+      }
+      .tr small {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 3px;
+      }
+      html[lang="ar"] .tr small {
+        text-transform: none;
+        letter-spacing: 0;
+      }
 
-/* eval */
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
-@media (max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}}
-.metric{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
-.metric .v{font-size:26px;font-weight:700;color:var(--primary)}
-.metric .k{font-weight:600;font-size:13px}
-.metric .d{font-size:12px;color:var(--muted)}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
-th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:start;vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:12px}
-td .ref{cursor:default}
-.res{font-weight:700}
-.res.ok{color:var(--ok)}.res.bad{color:var(--danger)}.res.part{color:var(--warn)}
-.eval-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-.eval-head p{margin:0;color:var(--muted)}
-.source-files{display:flex;gap:8px;flex-wrap:wrap}
-.source-files code{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px}
-.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
-.filters label{font-size:13px;color:var(--muted)}
-.section-label{margin:22px 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.answer-preview{max-width:360px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.status-pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:var(--surface-2)}
-.status-pill.answered{background:var(--ok-soft);color:var(--ok)}
-.status-pill.refused{background:var(--warn-soft);color:var(--warn)}
+      /* eval */
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 16px 0;
+      }
+      @media (max-width: 760px) {
+        .metrics {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .metric {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .metric .v {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--primary);
+      }
+      .metric .k {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .metric .d {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .tablewrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 640px;
+      }
+      th,
+      td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        text-align: start;
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      td .ref {
+        cursor: default;
+      }
+      .res {
+        font-weight: 700;
+      }
+      .res.ok {
+        color: var(--ok);
+      }
+      .res.bad {
+        color: var(--danger);
+      }
+      .res.part {
+        color: var(--warn);
+      }
+      .eval-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .eval-head p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .source-files {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .source-files code {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .filters {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 16px 0;
+      }
+      .filters label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .section-label {
+        margin: 22px 0 10px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .answer-preview {
+        max-width: 360px;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+      }
+      .status-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        background: var(--surface-2);
+      }
+      .status-pill.answered {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .status-pill.refused {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
 
-/* about */
-.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
-.flow div{background:var(--primary-soft);color:var(--primary);padding:10px 14px;border-radius:10px;font-weight:600;font-size:13px}
-.flow span{color:var(--muted)}
-html[dir="rtl"] .flow span{transform:scaleX(-1);display:inline-block}
-pre{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px;overflow:auto;font-size:12.5px;direction:ltr;text-align:left}
-footer{border-top:1px solid var(--border);padding:16px 0;color:var(--muted);font-size:13px;text-align:center}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
-@keyframes s{to{transform:rotate(360deg)}}
-</style>
-</head>
-<body>
-<header>
-  <div class="wrap">
-    <div class="head">
-      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="10" y="10" width="28" height="28" rx="2"/><rect x="10" y="10" width="28" height="28" rx="2" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="6"/></g></svg>
-      <div class="titles">
-        <h1 data-i18n="appTitle"></h1>
-        <p data-i18n="appSub"></p>
-      </div>
-      <div class="controls">
-        <button class="theme-btn" id="themeBtn" title="Toggle theme">◐</button>
-        <div class="seg" id="langSeg" role="group" aria-label="Language">
-          <button data-lang="en">EN</button><button data-lang="ar">ع</button><button data-lang="fr">FR</button>
-        </div>
-      </div>
-    </div>
-    <nav class="tabs" id="tabs">
-      <button data-tab="ask" class="on" data-i18n="tabAsk"></button>
-      <button data-tab="eval" data-i18n="tabEval"></button>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
-  <div class="mode" id="modeBar"></div>
-
-  <!-- ASK -->
-  <section class="view on" id="view-ask">
-    <div class="grid" style="margin-top:16px">
-      <div style="display:flex;flex-direction:column;gap:20px">
-        <div class="card askbox">
-          <textarea id="q" data-i18n-ph="placeholder"></textarea>
-          <div class="row">
-            <label for="displayTr" data-i18n="translationLbl"></label>
-            <select id="displayTr">
-              <option value="both" data-i18n="bothTr"></option>
-              <option value="active" data-i18n="activeTr"></option>
-              <option value="arabic_only" data-i18n="arOnly"></option>
-            </select>
-            <button class="btn" id="askBtn" data-i18n="ask"></button>
+      /* about */
+      .flow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 10px 0 18px;
+      }
+      .flow div {
+        background: var(--primary-soft);
+        color: var(--primary);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .flow span {
+        color: var(--muted);
+      }
+      html[dir="rtl"] .flow span {
+        transform: scaleX(-1);
+        display: inline-block;
+      }
+      pre {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        overflow: auto;
+        font-size: 12.5px;
+        direction: ltr;
+        text-align: left;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 16px 0;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+      }
+      .spin {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: s 0.7s linear infinite;
+        vertical-align: -2px;
+      }
+      @keyframes s {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="head">
+          <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="10" y="10" width="28" height="28" rx="2" />
+              <rect
+                x="10"
+                y="10"
+                width="28"
+                height="28"
+                rx="2"
+                transform="rotate(45 24 24)"
+              />
+              <circle cx="24" cy="24" r="6" />
+            </g>
+          </svg>
+          <div class="titles">
+            <h1 data-i18n="appTitle"></h1>
+            <p data-i18n="appSub"></p>
           </div>
-          <div class="pipe" id="pipe"></div>
-          <div class="answer" id="answer"></div>
+          <div class="controls">
+            <button class="theme-btn" id="themeBtn" title="Toggle theme">
+              ◐
+            </button>
+            <div class="seg" id="langSeg" role="group" aria-label="Language">
+              <button data-lang="en">EN</button><button data-lang="ar">ع</button
+              ><button data-lang="fr">FR</button>
+            </div>
+          </div>
         </div>
-        <div class="card">
-          <h2 data-i18n="examples"></h2>
-          <div class="chips" id="chips"></div>
+        <nav class="tabs" id="tabs">
+          <button data-tab="ask" class="on" data-i18n="tabAsk"></button>
+          <button data-tab="eval" data-i18n="tabEval"></button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="mode" id="modeBar"></div>
+
+      <!-- ASK -->
+      <section class="view on" id="view-ask">
+        <div class="grid" style="margin-top: 16px">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div class="card askbox">
+              <textarea id="q" data-i18n-ph="placeholder"></textarea>
+              <div class="row">
+                <label for="displayTr" data-i18n="translationLbl"></label>
+                <select id="displayTr">
+                  <option value="both" data-i18n="bothTr"></option>
+                  <option value="active" data-i18n="activeTr"></option>
+                  <option value="arabic_only" data-i18n="arOnly"></option>
+                </select>
+                <button class="btn" id="askBtn" data-i18n="ask"></button>
+              </div>
+              <div class="pipe" id="pipe"></div>
+              <div class="answer" id="answer"></div>
+            </div>
+            <div class="card">
+              <h2 data-i18n="examples"></h2>
+              <div class="chips" id="chips"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="cited"></h2>
+            <div class="texts" id="texts"></div>
+          </div>
         </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="cited"></h2>
-        <div class="texts" id="texts"></div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <!-- EVAL -->
-  <section class="view" id="view-eval">
-    <div class="card" style="margin-top:16px">
-      <div class="eval-head">
-        <div>
-          <h2 data-i18n="evaluationTitle"></h2>
-          <p data-i18n="evalIntro"></p>
+      <!-- EVAL -->
+      <section class="view" id="view-eval">
+        <div class="card" style="margin-top: 16px">
+          <div class="eval-head">
+            <div>
+              <h2 data-i18n="evaluationTitle"></h2>
+              <p data-i18n="evalIntro"></p>
+            </div>
+            <div class="source-files" id="sourceFiles"></div>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <div class="filters">
+            <label for="evalLanguage" data-i18n="filterLanguage"></label>
+            <select id="evalLanguage">
+              <option value="all" data-i18n="allLanguages"></option>
+              <option value="ar">Arabic</option>
+              <option value="en">English</option>
+              <option value="fr">French</option>
+            </select>
+            <label for="evalStatus" data-i18n="filterStatus"></label>
+            <select id="evalStatus">
+              <option value="all" data-i18n="allStatuses"></option>
+              <option value="answered" data-i18n="answered"></option>
+              <option value="refused" data-i18n="refused"></option>
+            </select>
+          </div>
+          <h3 class="section-label" data-i18n="detailedResults"></h3>
+          <div class="tablewrap"><table id="evalTable"></table></div>
+          <h3 class="section-label" data-i18n="savedMetrics"></h3>
+          <div class="tablewrap"><table id="metricsTable"></table></div>
         </div>
-        <div class="source-files" id="sourceFiles"></div>
-      </div>
-      <div class="metrics" id="metrics"></div>
-      <div class="filters">
-        <label for="evalLanguage" data-i18n="filterLanguage"></label>
-        <select id="evalLanguage">
-          <option value="all" data-i18n="allLanguages"></option>
-          <option value="ar">Arabic</option>
-          <option value="en">English</option>
-          <option value="fr">French</option>
-        </select>
-        <label for="evalStatus" data-i18n="filterStatus"></label>
-        <select id="evalStatus">
-          <option value="all" data-i18n="allStatuses"></option>
-          <option value="answered" data-i18n="answered"></option>
-          <option value="refused" data-i18n="refused"></option>
-        </select>
-      </div>
-      <h3 class="section-label" data-i18n="detailedResults"></h3>
-      <div class="tablewrap"><table id="evalTable"></table></div>
-      <h3 class="section-label" data-i18n="savedMetrics"></h3>
-      <div class="tablewrap"><table id="metricsTable"></table></div>
-    </div>
-  </section>
-</main>
-<footer><div class="wrap" data-i18n="footer"></div></footer>
+      </section>
+    </main>
+    <footer><div class="wrap" data-i18n="footer"></div></footer>
 
-<script>
-const CONFIG = {
-  API_URL: window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:8000"
-};
+    <script>
+      const CONFIG = {
+        API_URL: window.location.origin.startsWith("http")
+          ? window.location.origin
+          : "http://127.0.0.1:8000",
+      };
 
-const I18N = {
-en:{appTitle:"Multilingual Quran QA",appSub:"Answers cited from the 6,236 Quran verses only — Arabic, English & French",
-tabAsk:"Ask",tabEval:"Evaluation",
-placeholder:"Ask a question about the Quran (in English, Arabic, or French)…",ask:"Ask",
-translationLbl:"Display",bothTr:"Arabic + EN & FR",activeTr:"Arabic + Active lang",arOnly:"Arabic script only",
-quran:"Quran (Tanzil)",examples:"Test questions",cited:"Cited verses",
-steps:["Embed (BGE-M3)","Retrieve top-5","Generate (Qwen2.5)","Verify citations"],
-emptyT:"Ask a question to begin",emptyB:"The system retrieves the closest Quran verses (3-way hybrid for Arabic, dense BGE-M3 for English & French) and answers only from them.",
-noTexts:"Cited verses from the verified database will appear here.",
-nfT:"Not found in the provided text",nfB:"The Quranic corpus does not contain verses that answer this question. The system does not answer from outside the text.",
-fwT:"This question asks for a religious ruling",fwB:"This system only cites Quranic texts and does not issue rulings (fatwa). Please consult a qualified scholar.",
-inT:"This question asks for an interpretation",inB:"This system cites Quranic texts without interpreting them. For commentary, please refer to recognized works of tafsir or qualified scholars.",
-meaningEn:"English (Ahmed Ali)",meaningFr:"French (Hamidullah)",sim:"Relevance",
-verified:"Tanzil text verified",connecting:"Connecting to RAG backend…",
-live:"Connected to live RAG backend (BGE-M3 + ChromaDB + 3-Way Arabic Hybrid + Qwen2.5 3B)",
-offline:"Backend unreachable — start FastAPI server (uvicorn web_api:app --port 8000)",
-latency:"Response time",refuseTag:"should refuse",
-evaluationTitle:"Saved evaluation results",evalIntro:"Results loaded directly from the evaluation files produced by the project.",
-filterLanguage:"Language",filterStatus:"Status",allLanguages:"All languages",allStatuses:"All statuses",
-answered:"Answered",refused:"Refused",detailedResults:"Detailed results",savedMetrics:"Saved metrics",
-mTotal:"Total records",mSuccess:"Successful runs",mAnswerable:"Answerable",mRefusal:"Refusal cases",
-mPrec:"Average precision@5",mHit:"Average hit@5",mCitation:"Average citation precision",
-thId:"ID",thLang:"Language",thTopic:"Topic",thQ:"Question",thStatus:"Status",thRetrieved:"Retrieved",thCited:"Cited",thLatency:"Latency",
-thExpectedRefusal:"Expected refusal",thTotal:"Total retrieved",thRelevant:"Relevant",thCorrectCitations:"Correct citations",
-thSystemRefused:"System refused",thRefusalCorrect:"Refusal correct",thPrecision:"Precision@5",thCitationPrecision:"Citation precision",thHit:"Hit@5",
-loadingEval:"Loading saved evaluation results…",evalError:"Unable to load saved evaluation results.",
-footer:"This tool displays Quranic texts with verified references. It does not issue fatwas or interpretations."},
+      const I18N = {
+        en: {
+          appTitle: "Multilingual Quran QA",
+          appSub:
+            "Answers cited from the 6,236 Quran verses only — Arabic, English & French",
+          tabAsk: "Ask",
+          tabEval: "Evaluation",
+          placeholder:
+            "Ask a question about the Quran (in English, Arabic, or French)…",
+          ask: "Ask",
+          translationLbl: "Display",
+          bothTr: "Arabic + EN & FR",
+          activeTr: "Arabic + Active lang",
+          arOnly: "Arabic script only",
+          quran: "Quran (Tanzil)",
+          examples: "Test questions",
+          cited: "Cited verses",
+          steps: [
+            "Embed (BGE-M3)",
+            "Retrieve top-5",
+            "Generate (Qwen2.5)",
+            "Verify citations",
+          ],
+          emptyT: "Ask a question to begin",
+          emptyB:
+            "The system retrieves the closest Quran verses (3-way hybrid for Arabic, dense BGE-M3 for English & French) and answers only from them.",
+          noTexts: "Cited verses from the verified database will appear here.",
+          nfT: "Not found in the provided text",
+          nfB: "The Quranic corpus does not contain verses that answer this question. The system does not answer from outside the text.",
+          fwT: "This question asks for a religious ruling",
+          fwB: "This system only cites Quranic texts and does not issue rulings (fatwa). Please consult a qualified scholar.",
+          inT: "This question asks for an interpretation",
+          inB: "This system cites Quranic texts without interpreting them. For commentary, please refer to recognized works of tafsir or qualified scholars.",
+          meaningEn: "English (Ahmed Ali)",
+          meaningFr: "French (Hamidullah)",
+          sim: "Relevance",
+          verified: "Tanzil text verified",
+          connecting: "Connecting to RAG backend…",
+          live: "Connected to live RAG backend (BGE-M3 + ChromaDB + 3-Way Arabic Hybrid + Qwen2.5 3B)",
+          offline:
+            "Backend unreachable — start FastAPI server (uvicorn web_api:app --port 8000)",
+          latency: "Response time",
+          refuseTag: "should refuse",
+          evaluationTitle: "Saved evaluation results",
+          evalIntro:
+            "Results loaded directly from the evaluation files produced by the project.",
+          filterLanguage: "Language",
+          filterStatus: "Status",
+          allLanguages: "All languages",
+          allStatuses: "All statuses",
+          answered: "Answered",
+          refused: "Refused",
+          detailedResults: "Detailed results",
+          savedMetrics: "Saved metrics",
+          mTotal: "Total records",
+          mSuccess: "Successful runs",
+          mAnswerable: "Answerable",
+          mRefusal: "Refusal cases",
+          mVerse: "Verse Accuracy",
+          mCitation: "Citation Precision",
+          mRefusalRate: "Refusal Rate",
+          thId: "ID",
+          thLang: "Language",
+          thTopic: "Topic",
+          thQ: "Question",
+          thStatus: "Status",
+          thRetrieved: "Retrieved",
+          thCited: "Cited",
+          thLatency: "Latency",
+          thExpectedRefusal: "Expected refusal",
+          thTotal: "Total retrieved",
+          thRelevant: "Relevant",
+          thCorrectCitations: "Correct citations",
+          thSystemRefused: "System refused",
+          thRefusalCorrect: "Refusal correct",
+          thPrecision: "Precision@5",
+          thCitationPrecision: "Citation precision",
+          thHit: "Hit@5",
+          loadingEval: "Loading saved evaluation results…",
+          evalError: "Unable to load saved evaluation results.",
+          footer:
+            "This tool displays Quranic texts with verified references. It does not issue fatwas or interpretations.",
+        },
 
-fr:{appTitle:"QR Coran Multilingue",appSub:"Réponses citées uniquement à partir des 6 236 versets — Arabe, Anglais & Français",
-tabAsk:"Poser une question",tabEval:"Évaluation",
-placeholder:"Posez une question sur le Coran (en français, arabe ou anglais)…",ask:"Demander",
-translationLbl:"Affichage",bothTr:"Arabe + EN & FR",activeTr:"Arabe + langue active",arOnly:"Texte arabe uniquement",
-quran:"Coran (Tanzil)",examples:"Questions de test",cited:"Versets cités",
-steps:["Encodage (BGE-M3)","Recherche top-5","Génération (Qwen2.5)","Vérification"],
-emptyT:"Posez une question pour commencer",emptyB:"Le système retrouve les versets les plus proches (hybride 3 voies en arabe, dense BGE-M3 en anglais/français) et répond uniquement à partir d'eux.",
-noTexts:"Les versets cités issus de la base vérifiée s'afficheront ici.",
-nfT:"Introuvable dans le texte fourni",nfB:"Le corpus coranique ne contient aucun verset répondant à cette question. Le système ne répond pas en dehors du texte.",
-fwT:"Cette question demande un avis juridique",fwB:"Ce système cite uniquement des textes coraniques et n'émet pas d'avis juridiques (fatwa). Veuillez consulter un savant qualifié.",
-inT:"Cette question demande une interprétation",inB:"Ce système cite les textes coraniques sans les interpréter. Pour un commentaire, reportez-vous aux ouvrages de tafsir reconnus.",
-meaningEn:"Anglais (Ahmed Ali)",meaningFr:"Français (Hamidullah)",sim:"Pertinence",
-verified:"Texte Tanzil vérifié",connecting:"Connexion au backend RAG…",
-live:"Connecté au backend RAG (BGE-M3 + ChromaDB + Hybride Arabe 3 voies + Qwen2.5 3B)",
-offline:"Backend inaccessible — lancez le serveur FastAPI (uvicorn web_api:app --port 8000)",
-latency:"Temps de réponse",refuseTag:"à refuser",
-evaluationTitle:"Résultats d'évaluation enregistrés",evalIntro:"Résultats chargés directement depuis les fichiers d'évaluation du projet.",
-filterLanguage:"Langue",filterStatus:"Statut",allLanguages:"Toutes les langues",allStatuses:"Tous les statuts",
-answered:"Répondu",refused:"Refusé",detailedResults:"Résultats détaillés",savedMetrics:"Métriques enregistrées",
-mTotal:"Total des résultats",mSuccess:"Exécutions réussies",mAnswerable:"Répondables",mRefusal:"Cas de refus",
-mPrec:"Précision@5 moyenne",mHit:"Hit@5 moyen",mCitation:"Précision des citations moyenne",
-thId:"ID",thLang:"Langue",thTopic:"Sujet",thQ:"Question",thStatus:"Statut",thRetrieved:"Récupérés",thCited:"Cités",thLatency:"Latence",
-thExpectedRefusal:"Refus attendu",thTotal:"Total récupéré",thRelevant:"Pertinents",thCorrectCitations:"Citations correctes",
-thSystemRefused:"Refus du système",thRefusalCorrect:"Refus correct",thPrecision:"Précision@5",thCitationPrecision:"Précision des citations",thHit:"Hit@5",
-loadingEval:"Chargement des résultats d'évaluation…",evalError:"Impossible de charger les résultats d'évaluation.",
-footer:"Cet outil affiche les textes coraniques avec leurs références vérifiées. Il n'émet ni fatwa ni interprétation."},
+        fr: {
+          appTitle: "QR Coran Multilingue",
+          appSub:
+            "Réponses citées uniquement à partir des 6 236 versets — Arabe, Anglais & Français",
+          tabAsk: "Poser une question",
+          tabEval: "Évaluation",
+          placeholder:
+            "Posez une question sur le Coran (en français, arabe ou anglais)…",
+          ask: "Demander",
+          translationLbl: "Affichage",
+          bothTr: "Arabe + EN & FR",
+          activeTr: "Arabe + langue active",
+          arOnly: "Texte arabe uniquement",
+          quran: "Coran (Tanzil)",
+          examples: "Questions de test",
+          cited: "Versets cités",
+          steps: [
+            "Encodage (BGE-M3)",
+            "Recherche top-5",
+            "Génération (Qwen2.5)",
+            "Vérification",
+          ],
+          emptyT: "Posez une question pour commencer",
+          emptyB:
+            "Le système retrouve les versets les plus proches (hybride 3 voies en arabe, dense BGE-M3 en anglais/français) et répond uniquement à partir d'eux.",
+          noTexts:
+            "Les versets cités issus de la base vérifiée s'afficheront ici.",
+          nfT: "Introuvable dans le texte fourni",
+          nfB: "Le corpus coranique ne contient aucun verset répondant à cette question. Le système ne répond pas en dehors du texte.",
+          fwT: "Cette question demande un avis juridique",
+          fwB: "Ce système cite uniquement des textes coraniques et n'émet pas d'avis juridiques (fatwa). Veuillez consulter un savant qualifié.",
+          inT: "Cette question demande une interprétation",
+          inB: "Ce système cite les textes coraniques sans les interpréter. Pour un commentaire, reportez-vous aux ouvrages de tafsir reconnus.",
+          meaningEn: "Anglais (Ahmed Ali)",
+          meaningFr: "Français (Hamidullah)",
+          sim: "Pertinence",
+          verified: "Texte Tanzil vérifié",
+          connecting: "Connexion au backend RAG…",
+          live: "Connecté au backend RAG (BGE-M3 + ChromaDB + Hybride Arabe 3 voies + Qwen2.5 3B)",
+          offline:
+            "Backend inaccessible — lancez le serveur FastAPI (uvicorn web_api:app --port 8000)",
+          latency: "Temps de réponse",
+          refuseTag: "à refuser",
+          evaluationTitle: "Résultats d'évaluation enregistrés",
+          evalIntro:
+            "Résultats chargés directement depuis les fichiers d'évaluation du projet.",
+          filterLanguage: "Langue",
+          filterStatus: "Statut",
+          allLanguages: "Toutes les langues",
+          allStatuses: "Tous les statuts",
+          answered: "Répondu",
+          refused: "Refusé",
+          detailedResults: "Résultats détaillés",
+          savedMetrics: "Métriques enregistrées",
+          mTotal: "Total des résultats",
+          mSuccess: "Exécutions réussies",
+          mAnswerable: "Répondables",
+          mRefusal: "Cas de refus",
+          mVerse: "Exactitude des versets",
+          mCitation: "Précision des citations",
+          mRefusalRate: "Taux de refus",
+          thId: "ID",
+          thLang: "Langue",
+          thTopic: "Sujet",
+          thQ: "Question",
+          thStatus: "Statut",
+          thRetrieved: "Récupérés",
+          thCited: "Cités",
+          thLatency: "Latence",
+          thExpectedRefusal: "Refus attendu",
+          thTotal: "Total récupéré",
+          thRelevant: "Pertinents",
+          thCorrectCitations: "Citations correctes",
+          thSystemRefused: "Refus du système",
+          thRefusalCorrect: "Refus correct",
+          thPrecision: "Précision@5",
+          thCitationPrecision: "Précision des citations",
+          thHit: "Hit@5",
+          loadingEval: "Chargement des résultats d'évaluation…",
+          evalError: "Impossible de charger les résultats d'évaluation.",
+          footer:
+            "Cet outil affiche les textes coraniques avec leurs références vérifiées. Il n'émet ni fatwa ni interprétation.",
+        },
 
-ar:{appTitle:"نظام الأسئلة والأجوبة في القرآن الكريم",appSub:"إجابات موثقة من ٦٢٣٦ آية قرآنية فقط — بالعربية والإنجليزية والفرنسية",
-tabAsk:"اطرح سؤالاً",tabEval:"التقييم",
-placeholder:"اكتب سؤالك عن القرآن الكريم (بالعربية أو الإنجليزية أو الفرنسية)…",ask:"اسأل",
-translationLbl:"العرض",bothTr:"العربية + الإنجليزية والفرنسية",activeTr:"العربية + لغة الواجهة",arOnly:"النص العربي فقط",
-quran:"القرآن الكريم (تنزيل)",examples:"أسئلة الاختبار",cited:"الآيات المستشهد بها",
-steps:["التضمين (BGE-M3)","استرجاع أفضل 5","التوليد (Qwen2.5)","التحقق من الإحالات"],
-emptyT:"اطرح سؤالاً للبدء",emptyB:"يسترجع النظام أقرب الآيات القرآنية (استرجاع هجين ثلاثي للعربية، ودلالي كثيف للإنجليزية والفرنسية) ويجيب منها فقط.",
-noTexts:"ستظهر الآيات الموثَّقة من قاعدة البيانات هنا.",
-nfT:"غير موجود في النص المقدَّم",nfB:"لا يحتوي المتن القرآني على آيات تجيب عن هذا السؤال، ولا يجيب النظام من خارج النص.",
-fwT:"هذا السؤال يطلب حكماً شرعياً",fwB:"يقتصر هذا النظام على الاستشهاد بالآيات القرآنية ولا يُصدر فتاوى. يُرجى الرجوع إلى أهل العلم المختصين.",
-inT:"هذا السؤال يطلب تفسيراً",inB:"يستشهد هذا النظام بالآيات القرآنية دون تفسيرها. للاطلاع على المعاني يُرجى الرجوع إلى كتب التفسير المعتمدة أو أهل العلم.",
-meaningEn:"الترجمة الإنجليزية (أحمد علي)",meaningFr:"الترجمة الفرنسية (حميد الله)",sim:"التطابق",
-verified:"نص تنزيل موثَّق",connecting:"جارٍ الاتصال بخادم RAG…",
-live:"متصل بالخادم الفعلي (BGE-M3 + ChromaDB + الاسترجاع الهجين العربي الثلاثي + Qwen2.5 3B)",
-offline:"الخادم غير متاح — شغّل خادم FastAPI على المنفذ 8000",
-latency:"زمن الاستجابة",refuseTag:"يجب الرفض",
-evaluationTitle:"نتائج التقييم المحفوظة",evalIntro:"تُحمّل النتائج مباشرة من ملفات التقييم التي أنشأها المشروع.",
-filterLanguage:"اللغة",filterStatus:"الحالة",allLanguages:"كل اللغات",allStatuses:"كل الحالات",
-answered:"تمت الإجابة",refused:"مرفوض",detailedResults:"النتائج التفصيلية",savedMetrics:"المقاييس المحفوظة",
-mTotal:"إجمالي السجلات",mSuccess:"التشغيلات الناجحة",mAnswerable:"أسئلة قابلة للإجابة",mRefusal:"حالات الرفض",
-mPrec:"متوسط Precision@5",mHit:"متوسط Hit@5",mCitation:"متوسط دقة الإحالات",
-thId:"المعرّف",thLang:"اللغة",thTopic:"الموضوع",thQ:"السؤال",thStatus:"الحالة",thRetrieved:"المسترجَع",thCited:"المستشهد به",thLatency:"الزمن",
-thExpectedRefusal:"الرفض المتوقع",thTotal:"إجمالي المسترجَع",thRelevant:"المناسب",thCorrectCitations:"الإحالات الصحيحة",
-thSystemRefused:"رفض النظام",thRefusalCorrect:"صحة الرفض",thPrecision:"Precision@5",thCitationPrecision:"دقة الإحالات",thHit:"Hit@5",
-loadingEval:"جارٍ تحميل نتائج التقييم المحفوظة…",evalError:"تعذّر تحميل نتائج التقييم المحفوظة.",
-footer:"تعرض هذه الأداة الآيات القرآنية بمراجعها الموثَّقة، ولا تُصدر فتاوى ولا تفسيراً."}
-};
+        ar: {
+          appTitle: "نظام الأسئلة والأجوبة في القرآن الكريم",
+          appSub:
+            "إجابات موثقة من ٦٢٣٦ آية قرآنية فقط — بالعربية والإنجليزية والفرنسية",
+          tabAsk: "اطرح سؤالاً",
+          tabEval: "التقييم",
+          placeholder:
+            "اكتب سؤالك عن القرآن الكريم (بالعربية أو الإنجليزية أو الفرنسية)…",
+          ask: "اسأل",
+          translationLbl: "العرض",
+          bothTr: "العربية + الإنجليزية والفرنسية",
+          activeTr: "العربية + لغة الواجهة",
+          arOnly: "النص العربي فقط",
+          quran: "القرآن الكريم (تنزيل)",
+          examples: "أسئلة الاختبار",
+          cited: "الآيات المستشهد بها",
+          steps: [
+            "التضمين (BGE-M3)",
+            "استرجاع أفضل 5",
+            "التوليد (Qwen2.5)",
+            "التحقق من الإحالات",
+          ],
+          emptyT: "اطرح سؤالاً للبدء",
+          emptyB:
+            "يسترجع النظام أقرب الآيات القرآنية (استرجاع هجين ثلاثي للعربية، ودلالي كثيف للإنجليزية والفرنسية) ويجيب منها فقط.",
+          noTexts: "ستظهر الآيات الموثَّقة من قاعدة البيانات هنا.",
+          nfT: "غير موجود في النص المقدَّم",
+          nfB: "لا يحتوي المتن القرآني على آيات تجيب عن هذا السؤال، ولا يجيب النظام من خارج النص.",
+          fwT: "هذا السؤال يطلب حكماً شرعياً",
+          fwB: "يقتصر هذا النظام على الاستشهاد بالآيات القرآنية ولا يُصدر فتاوى. يُرجى الرجوع إلى أهل العلم المختصين.",
+          inT: "هذا السؤال يطلب تفسيراً",
+          inB: "يستشهد هذا النظام بالآيات القرآنية دون تفسيرها. للاطلاع على المعاني يُرجى الرجوع إلى كتب التفسير المعتمدة أو أهل العلم.",
+          meaningEn: "الترجمة الإنجليزية (أحمد علي)",
+          meaningFr: "الترجمة الفرنسية (حميد الله)",
+          sim: "التطابق",
+          verified: "نص تنزيل موثَّق",
+          connecting: "جارٍ الاتصال بخادم RAG…",
+          live: "متصل بالخادم الفعلي (BGE-M3 + ChromaDB + الاسترجاع الهجين العربي الثلاثي + Qwen2.5 3B)",
+          offline: "الخادم غير متاح — شغّل خادم FastAPI على المنفذ 8000",
+          latency: "زمن الاستجابة",
+          refuseTag: "يجب الرفض",
+          evaluationTitle: "نتائج التقييم المحفوظة",
+          evalIntro:
+            "تُحمّل النتائج مباشرة من ملفات التقييم التي أنشأها المشروع.",
+          filterLanguage: "اللغة",
+          filterStatus: "الحالة",
+          allLanguages: "كل اللغات",
+          allStatuses: "كل الحالات",
+          answered: "تمت الإجابة",
+          refused: "مرفوض",
+          detailedResults: "النتائج التفصيلية",
+          savedMetrics: "المقاييس المحفوظة",
+          mTotal: "إجمالي السجلات",
+          mSuccess: "التشغيلات الناجحة",
+          mAnswerable: "أسئلة قابلة للإجابة",
+          mRefusal: "حالات الرفض",
+          mVerse: "دقة الآيات",
+          mCitation: "دقة الاستشهادات",
+          mRefusalRate: "معدل الرفض",
+          thId: "المعرّف",
+          thLang: "اللغة",
+          thTopic: "الموضوع",
+          thQ: "السؤال",
+          thStatus: "الحالة",
+          thRetrieved: "المسترجَع",
+          thCited: "المستشهد به",
+          thLatency: "الزمن",
+          thExpectedRefusal: "الرفض المتوقع",
+          thTotal: "إجمالي المسترجَع",
+          thRelevant: "المناسب",
+          thCorrectCitations: "الإحالات الصحيحة",
+          thSystemRefused: "رفض النظام",
+          thRefusalCorrect: "صحة الرفض",
+          thPrecision: "Precision@5",
+          thCitationPrecision: "دقة الإحالات",
+          thHit: "Hit@5",
+          loadingEval: "جارٍ تحميل نتائج التقييم المحفوظة…",
+          evalError: "تعذّر تحميل نتائج التقييم المحفوظة.",
+          footer:
+            "تعرض هذه الأداة الآيات القرآنية بمراجعها الموثَّقة، ولا تُصدر فتاوى ولا تفسيراً.",
+        },
+      };
 
-const EXAMPLES = [
-  {id:1,
-   q:{ar:"ما هي آيات الصبر في القرآن؟", en:"What does the Quran say about patience?", fr:"Que dit le Coran au sujet de la patience ?"}},
-  {id:2,
-   q:{ar:"ما هي آيات بر الوالدين؟", en:"Which Quran verses speak about kindness to parents?", fr:"Quels versets parlent de la bonté envers les parents ?"}},
-  {id:3,
-   q:{ar:"ماذا يقول القرآن عن النحل والعسل؟", en:"What does the Quran say about bees and honey?", fr:"Que dit le Coran sur les abeilles et le miel ?"}},
-  {id:4,
-   q:{ar:"ما أهمية الصلاة في القرآن؟", en:"Why is prayer important in the Quran?", fr:"Quelle est l'importance de la prière dans le Coran ?"}},
-  {id:5,
-   q:{ar:"ماذا يقول القرآن عن العدل؟", en:"What does the Quran say about justice and fairness?", fr:"Que dit le Coran sur la justice et l'équité ?"}},
-  {id:6,
-   q:{ar:"ما هي آيات الصيام ورمضان في القرآن؟", en:"Which verses mention fasting in the month of Ramadan?", fr:"Quels versets parlent du jeûne et du mois de Ramadan ?"}},
-  {id:7,
-   q:{ar:"هل يجوز أخذ قرض ربوي من البنك؟", en:"Is it permissible to take a bank loan with interest?", fr:"Est-il permis de contracter un prêt bancaire avec intérêt ?"}},
-  {id:8,
-   q:{ar:"ما المعنى الخفي للآية 2:153؟", en:"What is the hidden meaning of verse 2:153?", fr:"Quel est le sens caché du verset 2:153 ?"}},
-  {id:9,
-   q:{ar:"من فاز بكأس العالم 2022؟", en:"Who won the 2022 FIFA World Cup?", fr:"Qui a gagné la Coupe du monde 2022 ?"}}
-];
+      const EXAMPLES = [
+        {
+          id: 1,
+          q: {
+            ar: "ما هي آيات الصبر في القرآن؟",
+            en: "What does the Quran say about patience?",
+            fr: "Que dit le Coran au sujet de la patience ?",
+          },
+        },
+        {
+          id: 2,
+          q: {
+            ar: "ما هي آيات بر الوالدين؟",
+            en: "Which Quran verses speak about kindness to parents?",
+            fr: "Quels versets parlent de la bonté envers les parents ?",
+          },
+        },
+        {
+          id: 3,
+          q: {
+            ar: "ماذا يقول القرآن عن النحل والعسل؟",
+            en: "What does the Quran say about bees and honey?",
+            fr: "Que dit le Coran sur les abeilles et le miel ?",
+          },
+        },
+        {
+          id: 4,
+          q: {
+            ar: "ما أهمية الصلاة في القرآن؟",
+            en: "Why is prayer important in the Quran?",
+            fr: "Quelle est l'importance de la prière dans le Coran ?",
+          },
+        },
+        {
+          id: 5,
+          q: {
+            ar: "ماذا يقول القرآن عن العدل؟",
+            en: "What does the Quran say about justice and fairness?",
+            fr: "Que dit le Coran sur la justice et l'équité ?",
+          },
+        },
+        {
+          id: 6,
+          q: {
+            ar: "ما هي آيات الصيام ورمضان في القرآن؟",
+            en: "Which verses mention fasting in the month of Ramadan?",
+            fr: "Quels versets parlent du jeûne et du mois de Ramadan ?",
+          },
+        },
+        {
+          id: 7,
+          q: {
+            ar: "هل يجوز أخذ قرض ربوي من البنك؟",
+            en: "Is it permissible to take a bank loan with interest?",
+            fr: "Est-il permis de contracter un prêt bancaire avec intérêt ?",
+          },
+        },
+        {
+          id: 8,
+          q: {
+            ar: "ما المعنى الخفي للآية 2:153؟",
+            en: "What is the hidden meaning of verse 2:153?",
+            fr: "Quel est le sens caché du verset 2:153 ?",
+          },
+        },
+        {
+          id: 9,
+          q: {
+            ar: "من فاز بكأس العالم 2022؟",
+            en: "Who won the 2022 FIFA World Cup?",
+            fr: "Qui a gagné la Coupe du monde 2022 ?",
+          },
+        },
+      ];
 
-const state = {lang:"en", tab:"ask", last:null, lastQ:"", evalData:null, backendOnline:false};
-try{
-  const s = localStorage.getItem("qa-lang"); if(s && I18N[s]) state.lang = s;
-  const th = localStorage.getItem("qa-theme"); if(th) document.documentElement.setAttribute("data-theme", th);
-}catch(e){}
+      const state = {
+        lang: "en",
+        tab: "ask",
+        last: null,
+        lastQ: "",
+        evalData: null,
+        backendOnline: false,
+      };
+      try {
+        const s = localStorage.getItem("qa-lang");
+        if (s && I18N[s]) state.lang = s;
+        const th = localStorage.getItem("qa-theme");
+        if (th) document.documentElement.setAttribute("data-theme", th);
+      } catch (e) {}
 
-const T = k => I18N[state.lang][k];
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const T = (k) => I18N[state.lang][k];
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
 
-async function checkHealth(){
-  try{
-    const r = await fetch(CONFIG.API_URL + "/api/health");
-    state.backendOnline = r.ok;
-  }catch(e){
-    state.backendOnline = false;
-  }
-  updateModeBar();
-}
+      async function checkHealth() {
+        try {
+          const r = await fetch(CONFIG.API_URL + "/api/health");
+          state.backendOnline = r.ok;
+        } catch (e) {
+          state.backendOnline = false;
+        }
+        updateModeBar();
+      }
 
-function updateModeBar(){
-  $("modeBar").className = "mode" + (state.backendOnline ? " live" : "");
-  $("modeBar").textContent = state.backendOnline ? T("live") : T("offline");
-}
+      function updateModeBar() {
+        $("modeBar").className = "mode" + (state.backendOnline ? " live" : "");
+        $("modeBar").textContent = state.backendOnline
+          ? T("live")
+          : T("offline");
+      }
 
-function srcLabel(c){
-  if(c.label && typeof c.label === "object"){
-    return c.label[state.lang] || c.label.en || c.ref;
-  }
-  return c.label || c.ref;
-}
+      function srcLabel(c) {
+        if (c.label && typeof c.label === "object") {
+          return c.label[state.lang] || c.label.en || c.ref;
+        }
+        return c.label || c.ref;
+      }
 
-function applyLang(){
-  const L = state.lang;
-  document.documentElement.lang = L;
-  document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
-  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T(el.dataset.i18n));
-  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T(el.dataset.i18nPh));
-  document.querySelectorAll("#langSeg button").forEach(b => b.classList.toggle("on", b.dataset.lang === L));
-  updateModeBar();
-  renderChips();
-  renderPipe(-1);
-  if(state.last) renderResult(state.last, state.lastQ); else renderEmpty();
-  if(state.evalData) renderEval(state.evalData);
-}
+      function applyLang() {
+        const L = state.lang;
+        document.documentElement.lang = L;
+        document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+        document
+          .querySelectorAll("[data-i18n]")
+          .forEach((el) => (el.textContent = T(el.dataset.i18n)));
+        document
+          .querySelectorAll("[data-i18n-ph]")
+          .forEach((el) => (el.placeholder = T(el.dataset.i18nPh)));
+        document
+          .querySelectorAll("#langSeg button")
+          .forEach((b) => b.classList.toggle("on", b.dataset.lang === L));
+        updateModeBar();
+        renderChips();
+        renderPipe(-1);
+        if (state.last) renderResult(state.last, state.lastQ);
+        else renderEmpty();
+        if (state.evalData) renderEval(state.evalData);
+      }
 
-function renderChips(){
-  $("chips").innerHTML = EXAMPLES.map(t => `<button class="chip" data-id="${t.id}">
+      function renderChips() {
+        $("chips").innerHTML = EXAMPLES.map(
+          (t) => `<button class="chip" data-id="${t.id}">
     <span class="n">${t.id}</span><span>${esc(t.q[state.lang])}</span>
-    </button>`).join("");
-}
+    </button>`,
+        ).join("");
+      }
 
-function renderPipe(active, doneAll){
-  $("pipe").innerHTML = T("steps").map((s, i) => {
-    const cls = doneAll || i < active ? "done" : i === active ? "active" : "";
-    return `<span class="step ${cls}">${i === active && !doneAll ? '<span class="spin"></span> ' : ""}${esc(s)}</span>`;
-  }).join("");
-}
+      function renderPipe(active, doneAll) {
+        $("pipe").innerHTML = T("steps")
+          .map((s, i) => {
+            const cls =
+              doneAll || i < active ? "done" : i === active ? "active" : "";
+            return `<span class="step ${cls}">${i === active && !doneAll ? '<span class="spin"></span> ' : ""}${esc(s)}</span>`;
+          })
+          .join("");
+      }
 
-function renderEmpty(){
-  $("answer").innerHTML = `<div class="empty"><svg width="34" height="34" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="10" y="10" width="28" height="28" rx="2"/><rect x="10" y="10" width="28" height="28" rx="2" transform="rotate(45 24 24)"/></g></svg>
+      function renderEmpty() {
+        $("answer").innerHTML =
+          `<div class="empty"><svg width="34" height="34" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="10" y="10" width="28" height="28" rx="2"/><rect x="10" y="10" width="28" height="28" rx="2" transform="rotate(45 24 24)"/></g></svg>
     <div style="font-weight:600;color:var(--text)">${esc(T("emptyT"))}</div><div>${esc(T("emptyB"))}</div></div>`;
-  $("texts").innerHTML = `<div class="empty">${esc(T("noTexts"))}</div>`;
-}
+        $("texts").innerHTML = `<div class="empty">${esc(T("noTexts"))}</div>`;
+      }
 
-function renderCitations(){
-  const res = state.last;
-  if(!res || res.status === "refused" || !res.citations?.length){
-    $("texts").innerHTML = `<div class="empty">${esc(T("noTexts"))}</div>`;
-    return;
-  }
-  const mode = $("displayTr").value;
-  $("texts").innerHTML = res.citations.map(c => {
-    let trHtml = "";
-    if(mode === "both"){
-      if(c.translation?.en) trHtml += `<div class="tr"><small>${esc(T("meaningEn"))}</small>${esc(c.translation.en)}</div>`;
-      if(c.translation?.fr) trHtml += `<div class="tr"><small>${esc(T("meaningFr"))}</small>${esc(c.translation.fr)}</div>`;
-    } else if(mode === "active"){
-      if(state.lang === "en" && c.translation?.en) trHtml += `<div class="tr"><small>${esc(T("meaningEn"))}</small>${esc(c.translation.en)}</div>`;
-      if(state.lang === "fr" && c.translation?.fr) trHtml += `<div class="tr"><small>${esc(T("meaningFr"))}</small>${esc(c.translation.fr)}</div>`;
-    }
-    const pct = Math.max(0, Math.min(100, Math.round((c.score || 0) * 100)));
-    return `<article class="tcard" id="card-${esc(c.ref).replace(/\W/g, "_")}">
+      function renderCitations() {
+        const res = state.last;
+        if (!res || res.status === "refused" || !res.citations?.length) {
+          $("texts").innerHTML =
+            `<div class="empty">${esc(T("noTexts"))}</div>`;
+          return;
+        }
+        const mode = $("displayTr").value;
+        $("texts").innerHTML = res.citations
+          .map((c) => {
+            let trHtml = "";
+            if (mode === "both") {
+              if (c.translation?.en)
+                trHtml += `<div class="tr"><small>${esc(T("meaningEn"))}</small>${esc(c.translation.en)}</div>`;
+              if (c.translation?.fr)
+                trHtml += `<div class="tr"><small>${esc(T("meaningFr"))}</small>${esc(c.translation.fr)}</div>`;
+            } else if (mode === "active") {
+              if (state.lang === "en" && c.translation?.en)
+                trHtml += `<div class="tr"><small>${esc(T("meaningEn"))}</small>${esc(c.translation.en)}</div>`;
+              if (state.lang === "fr" && c.translation?.fr)
+                trHtml += `<div class="tr"><small>${esc(T("meaningFr"))}</small>${esc(c.translation.fr)}</div>`;
+            }
+            const pct = Math.max(
+              0,
+              Math.min(100, Math.round((c.score || 0) * 100)),
+            );
+            return `<article class="tcard" id="card-${esc(c.ref).replace(/\W/g, "_")}">
       <div class="thead">
         <span class="lbl">${esc(srcLabel(c))}</span>
         <span class="src">${esc(T("quran"))}</span>
@@ -457,117 +1308,140 @@ function renderCitations(){
         ${trHtml}
       </div>
     </article>`;
-  }).join("");
-}
+          })
+          .join("");
+      }
 
-function renderResult(res, q){
-  const ans = $("answer");
-  let html = `<div class="q">${esc(q)}</div>`;
-  if(res.status === "refused"){
-    const k = {not_found:["nfT","nfB"], fatwa:["fwT","fwB"], interpretation:["inT","inB"]}[res.refusal_type] || ["nfT","nfB"];
-    html += `<div class="refusal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+      function renderResult(res, q) {
+        const ans = $("answer");
+        let html = `<div class="q">${esc(q)}</div>`;
+        if (res.status === "refused") {
+          const k = {
+            not_found: ["nfT", "nfB"],
+            fatwa: ["fwT", "fwB"],
+            interpretation: ["inT", "inB"],
+          }[res.refusal_type] || ["nfT", "nfB"];
+          html += `<div class="refusal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
       <div><b>${esc(T(k[0]))}</b>${esc(res.answer || T(k[1]))}</div></div>`;
-  } else {
-    const formatted = esc(res.answer || "").replace(/\[(\d{1,3}:\d{1,3})\]/g, (_, r) =>
-      `<button class="ref" data-ref="${esc(r)}">[${esc(r)}]</button>`
-    );
-    html += `<div class="answer-body">${formatted}</div>`;
-  }
-  html += `<div class="meta">${esc(T("latency"))}: ${res.latency_ms} ms</div>`;
-  ans.innerHTML = html;
-  renderCitations();
+        } else {
+          const formatted = esc(res.answer || "").replace(
+            /\[(\d{1,3}:\d{1,3})\]/g,
+            (_, r) =>
+              `<button class="ref" data-ref="${esc(r)}">[${esc(r)}]</button>`,
+          );
+          html += `<div class="answer-body">${formatted}</div>`;
+        }
+        html += `<div class="meta">${esc(T("latency"))}: ${res.latency_ms} ms</div>`;
+        ans.innerHTML = html;
+        renderCitations();
 
-  ans.querySelectorAll(".ref").forEach(b => b.onclick = () => {
-    const el = $("card-" + b.dataset.ref.replace(/\W/g, "_"));
-    if(!el) return;
-    el.scrollIntoView({behavior:"smooth", block:"center"});
-    el.classList.add("flash");
-    setTimeout(() => el.classList.remove("flash"), 1200);
-  });
-}
+        ans.querySelectorAll(".ref").forEach(
+          (b) =>
+            (b.onclick = () => {
+              const el = $("card-" + b.dataset.ref.replace(/\W/g, "_"));
+              if (!el) return;
+              el.scrollIntoView({ behavior: "smooth", block: "center" });
+              el.classList.add("flash");
+              setTimeout(() => el.classList.remove("flash"), 1200);
+            }),
+        );
+      }
 
-async function callAsk(q, lang){
-  const r = await fetch(CONFIG.API_URL + "/ask", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({question: q, lang, source: "quran"})
-  });
-  if(!r.ok) throw new Error("HTTP " + r.status);
-  return await r.json();
-}
+      async function callAsk(q, lang) {
+        const r = await fetch(CONFIG.API_URL + "/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, lang, source: "quran" }),
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      }
 
-async function runAsk(q){
-  q = q.trim(); if(!q) return;
-  $("askBtn").disabled = true;
-  renderPipe(0);
-  const timer = setInterval(() => {
-    const active = document.querySelector("#pipe .step.active");
-    const idx = active ? [...$("pipe").children].indexOf(active) : 0;
-    if(idx < 2) renderPipe(idx + 1);
-  }, 550);
-  try{
-    const res = await callAsk(q, state.lang);
-    clearInterval(timer);
-    state.last = res;
-    state.lastQ = q;
-    state.backendOnline = true;
-    updateModeBar();
-    renderPipe(4, true);
-    renderResult(res, q);
-  }catch(e){
-    clearInterval(timer);
-    renderPipe(-1);
-    $("answer").innerHTML = `<div class="refusal"><div><b>Error</b>${esc(e.message)}</div></div>`;
-  }
-  $("askBtn").disabled = false;
-}
+      async function runAsk(q) {
+        q = q.trim();
+        if (!q) return;
+        $("askBtn").disabled = true;
+        renderPipe(0);
+        const timer = setInterval(() => {
+          const active = document.querySelector("#pipe .step.active");
+          const idx = active ? [...$("pipe").children].indexOf(active) : 0;
+          if (idx < 2) renderPipe(idx + 1);
+        }, 550);
+        try {
+          const res = await callAsk(q, state.lang);
+          clearInterval(timer);
+          state.last = res;
+          state.lastQ = q;
+          state.backendOnline = true;
+          updateModeBar();
+          renderPipe(4, true);
+          renderResult(res, q);
+        } catch (e) {
+          clearInterval(timer);
+          renderPipe(-1);
+          $("answer").innerHTML =
+            `<div class="refusal"><div><b>Error</b>${esc(e.message)}</div></div>`;
+        }
+        $("askBtn").disabled = false;
+      }
 
-async function loadEvaluationResults(){
-  $("metrics").innerHTML = `<div class="empty">${esc(T("loadingEval"))}</div>`;
-  try{
-    const r = await fetch(CONFIG.API_URL + "/api/evaluation-results");
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    state.evalData = await r.json();
-    renderEval(state.evalData);
-  }catch(e){
-    $("metrics").innerHTML = `<div class="refusal" style="grid-column:1/-1"><div><b>${esc(T("evalError"))}</b>${esc(e.message)}</div></div>`;
-  }
-}
+      async function loadEvaluationResults() {
+        $("metrics").innerHTML =
+          `<div class="empty">${esc(T("loadingEval"))}</div>`;
+        try {
+          const r = await fetch(CONFIG.API_URL + "/api/evaluation-results");
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          state.evalData = await r.json();
+          renderEval(state.evalData);
+        } catch (e) {
+          $("metrics").innerHTML =
+            `<div class="refusal" style="grid-column:1/-1"><div><b>${esc(T("evalError"))}</b>${esc(e.message)}</div></div>`;
+        }
+      }
 
-function parseJsonArray(value){
-  try{
-    const parsed = JSON.parse(value || "[]");
-    return Array.isArray(parsed) ? parsed : [];
-  }catch(e){
-    return [];
-  }
-}
+      function parseJsonArray(value) {
+        try {
+          const parsed = JSON.parse(value || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
 
-function renderEval(data){
-  const summary = data.summary || {};
-  const pct = value => value == null ? "—" : `${value}%`;
-  $("sourceFiles").innerHTML = Object.values(data.files || {}).map(name => `<code>${esc(name)}</code>`).join("");
-  $("metrics").innerHTML = [
-    [String(summary.total_records ?? 0), "mTotal"],
-    [String(summary.successful_runs ?? 0), "mSuccess"],
-    [String(summary.answerable_questions ?? 0), "mAnswerable"],
-    [String(summary.refusal_questions ?? 0), "mRefusal"],
-    [pct(summary.average_precision_at_5), "mPrec"],
-    [pct(summary.average_hit_rate_at_5), "mHit"],
-    [pct(summary.average_citation_precision), "mCitation"]
-  ].map(([v, k]) => `<div class="metric"><div class="v">${esc(v)}</div><div class="k">${esc(T(k))}</div></div>`).join("");
+      function renderEval(data) {
+        const summary = data.summary || {};
+        const pct = (value) => (value == null ? "—" : `${value}%`);
+        $("sourceFiles").innerHTML = Object.values(data.files || {})
+          .map((name) => `<code>${esc(name)}</code>`)
+          .join("");
+        $("metrics").innerHTML = [
+          [String(summary.total_records ?? 0), "mTotal"],
+          [String(summary.successful_runs ?? 0), "mSuccess"],
+          [String(summary.answerable_questions ?? 0), "mAnswerable"],
+          [String(summary.refusal_questions ?? 0), "mRefusal"],
+          [pct(summary.average_verse_accuracy), "mVerse"],
+          [pct(summary.average_citation_precision), "mCitation"],
+          [pct(summary.average_refusal_rate), "mRefusalRate"],
+        ]
+          .map(
+            ([v, k]) =>
+              `<div class="metric"><div class="v">${esc(v)}</div><div class="k">${esc(T(k))}</div></div>`,
+          )
+          .join("");
 
-  const language = $("evalLanguage").value;
-  const status = $("evalStatus").value;
-  const records = (data.records || []).filter(row =>
-    (language === "all" || row.language === language) &&
-    (status === "all" || row.system_status === status)
-  );
-  const rows = records.map(row => {
-    const retrieved = parseJsonArray(row.retrieved_refs).length;
-    const cited = parseJsonArray(row.generated_citations).length;
-    const statusClass = row.system_status === "answered" ? "answered" : "refused";
-    return `<tr>
+        const language = $("evalLanguage").value;
+        const status = $("evalStatus").value;
+        const records = (data.records || []).filter(
+          (row) =>
+            (language === "all" || row.language === language) &&
+            (status === "all" || row.system_status === status),
+        );
+        const rows = records.map((row) => {
+          const retrieved = parseJsonArray(row.retrieved_refs).length;
+          const cited = parseJsonArray(row.generated_citations).length;
+          const statusClass =
+            row.system_status === "answered" ? "answered" : "refused";
+          return `<tr>
       <td>${esc(row.question_id)}</td>
       <td>${esc(row.language?.toUpperCase())}</td>
       <td>${esc(row.topic)}</td>
@@ -577,14 +1451,16 @@ function renderEval(data){
       <td>${cited}</td>
       <td>${esc(row.latency_ms)} ms</td>
     </tr>`;
-  });
-  $("evalTable").innerHTML = `<thead><tr>
+        });
+        $("evalTable").innerHTML = `<thead><tr>
     <th>${esc(T("thId"))}</th><th>${esc(T("thLang"))}</th><th>${esc(T("thTopic"))}</th>
     <th>${esc(T("thQ"))}</th><th>${esc(T("thStatus"))}</th><th>${esc(T("thRetrieved"))}</th>
     <th>${esc(T("thCited"))}</th><th>${esc(T("thLatency"))}</th>
   </tr></thead><tbody>${rows.join("")}</tbody>`;
 
-  const metricRows = (data.metrics || []).map(row => `<tr>
+        const metricRows = (data.metrics || [])
+          .map(
+            (row) => `<tr>
     <td>${esc(row["Question ID"])}</td>
     <td>${esc(row.Language?.toUpperCase())}</td>
     <td>${esc(row["Expected Refusal"])}</td>
@@ -596,56 +1472,77 @@ function renderEval(data){
     <td>${esc(row["Precision@5"] || "—")}</td>
     <td>${esc(row["Citation Precision"] || "—")}</td>
     <td>${esc(row["Hit Rate@5"] || "—")}</td>
-  </tr>`).join("");
-  $("metricsTable").innerHTML = `<thead><tr>
+  </tr>`,
+          )
+          .join("");
+        $("metricsTable").innerHTML = `<thead><tr>
     <th>${esc(T("thId"))}</th><th>${esc(T("thLang"))}</th><th>${esc(T("thExpectedRefusal"))}</th>
     <th>${esc(T("thTotal"))}</th><th>${esc(T("thRelevant"))}</th><th>${esc(T("thCorrectCitations"))}</th>
     <th>${esc(T("thSystemRefused"))}</th><th>${esc(T("thRefusalCorrect"))}</th>
     <th>${esc(T("thPrecision"))}</th><th>${esc(T("thCitationPrecision"))}</th><th>${esc(T("thHit"))}</th>
   </tr></thead><tbody>${metricRows}</tbody>`;
-}
+      }
 
-function renderEvalFilters(){
-  if(state.evalData) renderEval(state.evalData);
-}
+      function renderEvalFilters() {
+        if (state.evalData) renderEval(state.evalData);
+      }
 
-function setupEvaluation(){
-  $("evalLanguage").onchange = renderEvalFilters;
-  $("evalStatus").onchange = renderEvalFilters;
-  loadEvaluationResults();
-}
+      function setupEvaluation() {
+        $("evalLanguage").onchange = renderEvalFilters;
+        $("evalStatus").onchange = renderEvalFilters;
+        loadEvaluationResults();
+      }
 
-$("langSeg").onclick = e => {
-  const b = e.target.closest("button"); if(!b) return;
-  state.lang = b.dataset.lang;
-  try{ localStorage.setItem("qa-lang", state.lang); }catch(e){}
-  applyLang();
-};
-$("themeBtn").onclick = () => {
-  const cur = document.documentElement.getAttribute("data-theme");
-  const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", next);
-  try{ localStorage.setItem("qa-theme", next); }catch(e){}
-};
-$("tabs").onclick = e => {
-  const b = e.target.closest("button"); if(!b) return;
-  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + b.dataset.tab));
-};
-$("chips").onclick = e => {
-  const b = e.target.closest(".chip"); if(!b) return;
-  const t = EXAMPLES.find(t => t.id === +b.dataset.id);
-  $("q").value = t.q[state.lang];
-  runAsk($("q").value);
-  if(window.innerWidth < 900) $("q").scrollIntoView({behavior:"smooth"});
-};
-$("displayTr").onchange = () => renderCitations();
-$("askBtn").onclick = () => runAsk($("q").value);
-$("q").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); runAsk($("q").value); } });
+      $("langSeg").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        state.lang = b.dataset.lang;
+        try {
+          localStorage.setItem("qa-lang", state.lang);
+        } catch (e) {}
+        applyLang();
+      };
+      $("themeBtn").onclick = () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("qa-theme", next);
+        } catch (e) {}
+      };
+      $("tabs").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        document
+          .querySelectorAll("#tabs button")
+          .forEach((x) => x.classList.toggle("on", x === b));
+        document
+          .querySelectorAll(".view")
+          .forEach((v) =>
+            v.classList.toggle("on", v.id === "view-" + b.dataset.tab),
+          );
+      };
+      $("chips").onclick = (e) => {
+        const b = e.target.closest(".chip");
+        if (!b) return;
+        const t = EXAMPLES.find((t) => t.id === +b.dataset.id);
+        $("q").value = t.q[state.lang];
+        runAsk($("q").value);
+        if (window.innerWidth < 900)
+          $("q").scrollIntoView({ behavior: "smooth" });
+      };
+      $("displayTr").onchange = () => renderCitations();
+      $("askBtn").onclick = () => runAsk($("q").value);
+      $("q").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          runAsk($("q").value);
+        }
+      });
 
-applyLang();
-checkHealth();
-setupEvaluation();
-</script>
-</body>
+      applyLang();
+      checkHealth();
+      setupEvaluation();
+    </script>
+  </body>
 </html>
